@@ -836,6 +836,32 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                     </div>
                   )}
 
+                  {(stageArtifacts.futureScenario.fcm?.executive_summary ||
+                    (stageArtifacts.futureScenario.fcm?.action_guidance &&
+                      stageArtifacts.futureScenario.fcm.action_guidance.length > 0)) && (
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[#E7EDE5]/55 border border-[#79947B]/40 space-y-3">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#354F3D]">
+                        Makna Simulasi &amp; Panduan Pengambilan Tindakan Berbasis Data
+                      </div>
+                      {stageArtifacts.futureScenario.fcm?.executive_summary && (
+                        <p className="text-sm text-[#223026] leading-relaxed">
+                          {stageArtifacts.futureScenario.fcm.executive_summary}
+                        </p>
+                      )}
+                      {stageArtifacts.futureScenario.fcm?.action_guidance &&
+                        stageArtifacts.futureScenario.fcm.action_guidance.length > 0 && (
+                          <div className="space-y-1.5 pt-1">
+                            <div className="text-xs font-semibold text-[#354F3D]">Rekomendasi Tindakan Prioritas:</div>
+                            <ul className="space-y-1 text-xs text-[#223026] list-disc pl-5">
+                              {stageArtifacts.futureScenario.fcm.action_guidance.map((step: string, i: number) => (
+                                <li key={i} className="leading-relaxed">{step}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                    </div>
+                  )}
+
                   {stageArtifacts.futureScenario.fcm?.chart && (
                     <div className="bg-white border border-[#E9E3D8] rounded-2xl p-4">
                       <EChartBox chart={stageArtifacts.futureScenario.fcm.chart} height={290} />

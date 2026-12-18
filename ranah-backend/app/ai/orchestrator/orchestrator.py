@@ -644,7 +644,56 @@ class RanahOrchestrator:
                 baseline={"profile_type": profile_type}, deltas=deltas
             )
             fcm = run_fcm_simulation(domain=domain, horizon_years=5, intervention_strength=0.72)
-            user_steps.append("Memproyeksikan perubahan risiko intervensi, skenario 5 tahun, dan Emerging Issue Radar")
+
+            # Kontekstualisasi 100% judul grafik, ringkasan keputusan, langkah aksi, dan Emerging Issue Radar berdasarkan riwayat chat!
+            if self.demo_mode != "local_only" and self.llm_provider.has_external_llm():
+                convo_excerpt = "\n".join(
+                    f"{m['role']}: {m['content'][:320]}" for m in (history[-6:] + [{"role": "user", "content": user_message}])
+                )
+                b_risk = dl_sim["baseline"]["environmental_risk_score"]
+                a_risk = dl_sim["after_intervention"]["environmental_risk_score"]
+                s_gain = dl_sim["sustainability_gain"]
+                fut_prompt = (
+                    "Berdasarkan percakapan berikut dan hasil simulasi risiko (Baseline="
+                    f"{b_risk}, Pasca Intervensi={a_risk}, Peningkatan Keberlanjutan=+{s_gain}), "
+                    "buat analisis Future Intelligence yang 100% SPESIFIK pada topik yang dibahas pengguna.\n"
+                    "Balas HANYA JSON valid (tanpa markdown) dengan struktur:\n"
+                    '{"chart_title":"Proyeksi Risiko 5 Tahun: <topik spesifik>",'
+                    '"executive_summary":"2-3 kalimat kuat yang menjelaskan makna angka simulasi di atas terhadap topik pengguna serta urgensi pengambilan tindakan berbasis data.",'
+                    '"action_guidance":["Langkah aksi konkret 1","Langkah aksi konkret 2","Langkah aksi konkret 3"],'
+                    '"uncertainty_note":"1 kalimat catatan asumsi/ketidakpastian simulasi khusus topik ini.",'
+                    '"emerging_issue_radar":['
+                    '{"emerging_issue":"...","causal_pathway":"...","time_horizon":"1-3 tahun","confidence":0.82,"suggested_monitoring_indicator":"..."},'
+                    '{"emerging_issue":"...","causal_pathway":"...","time_horizon":"2-5 tahun","confidence":0.78,"suggested_monitoring_indicator":"..."},'
+                    '{"emerging_issue":"...","causal_pathway":"...","time_horizon":"3-5 tahun","confidence":0.74,"suggested_monitoring_indicator":"..."}'
+                    "]}\n\n"
+                    f"Percakapan:\n{convo_excerpt}"
+                )
+                raw_fut, _ = await self.llm_provider.generate(
+                    "Anda adalah analis skenario lingkungan & mitigasi risiko. Keluarkan HANYA objek JSON murni yang valid dalam Bahasa Indonesia.",
+                    [{"role": "user", "content": fut_prompt}],
+                    temperature=0.2,
+                )
+                if raw_fut:
+                    try:
+                        m_json = re.search(r"\{[\s\S]*\}", raw_fut)
+                        if m_json:
+                            parsed = json.loads(m_json.group(0))
+                            if isinstance(parsed, dict):
+                                if parsed.get("chart_title") and isinstance(fcm.get("chart"), dict):
+                                    fcm["chart"]["title"] = str(parsed["chart_title"])
+                                if parsed.get("executive_summary"):
+                                    fcm["executive_summary"] = str(parsed["executive_summary"])
+                                if isinstance(parsed.get("action_guidance"), list) and parsed["action_guidance"]:
+                                    fcm["action_guidance"] = [str(x) for x in parsed["action_guidance"][:4]]
+                                if parsed.get("uncertainty_note"):
+                                    fcm["uncertainty_note"] = str(parsed["uncertainty_note"])
+                                if isinstance(parsed.get("emerging_issue_radar"), list) and parsed["emerging_issue_radar"]:
+                                    fcm["emerging_issue_radar"] = parsed["emerging_issue_radar"][:4]
+                    except Exception:
+                        pass
+
+            user_steps.append("Memproyeksikan perubahan risiko intervensi, skenario 5 tahun, dan Emerging Issue Radar sesuai topik diskusi")
             tool_calls.append({
                 "tool": "predict_environmental_risk",
                 "engine": "Internal Risk Predictor",
@@ -667,7 +716,49 @@ class RanahOrchestrator:
         elif intent in {"design_program", "monitor_impact"}:
             t0 = time.perf_counter()
             prog = build_program_blueprint(domain=domain, location=location)
-            user_steps.append(f"Menyusun Theory of Change dan indikator KPI untuk {location}")
+
+            # Kontekstualisasi 100% Theory of Change & KPI program berdasarkan topik riwayat chat!
+            if self.demo_mode != "local_only" and self.llm_provider.has_external_llm():
+                convo_excerpt = "\n".join(
+                    f"{m['role']}: {m['content'][:320]}" for m in (history[-6:] + [{"role": "user", "content": user_message}])
+                )
+                prog_prompt = (
+                    "Berdasarkan percakapan berikut, susun rancangan program (Theory of Change & KPI) yang 100% SPESIFIK terhadap topik dan lokasi pengguna.\n"
+                    "Balas HANYA JSON valid (tanpa markdown) dengan struktur:\n"
+                    '{"title":"Program ...","goal":"Tujuan utama program ...",'
+                    '"theory_of_change":{"inputs":["...","..."],"activities":["...","..."],"outputs":["...","..."],"outcomes":["...","..."],"impact":["...","..."]},'
+                    '"exit_strategy":"Strategi keberlanjutan jangka panjang ...",'
+                    '"kpis":['
+                    '{"level":"Output","indicator":"...","baseline":"...","target":"...","verification":"..."},'
+                    '{"level":"Outcome","indicator":"...","baseline":"...","target":"...","verification":"..."},'
+                    '{"level":"Impact","indicator":"...","baseline":"...","target":"...","verification":"..."}'
+                    "]}\n\n"
+                    f"Percakapan:\n{convo_excerpt}"
+                )
+                raw_prog, _ = await self.llm_provider.generate(
+                    "Anda adalah perancang program lingkungan & Theory of Change. Keluarkan HANYA objek JSON murni yang valid dalam Bahasa Indonesia.",
+                    [{"role": "user", "content": prog_prompt}],
+                    temperature=0.2,
+                )
+                if raw_prog:
+                    try:
+                        m_json = re.search(r"\{[\s\S]*\}", raw_prog)
+                        if m_json:
+                            parsed = json.loads(m_json.group(0))
+                            if isinstance(parsed, dict) and parsed.get("title"):
+                                prog["title"] = str(parsed["title"])
+                                if parsed.get("goal"):
+                                    prog["goal"] = str(parsed["goal"])
+                                if isinstance(parsed.get("theory_of_change"), dict):
+                                    prog["theory_of_change"] = parsed["theory_of_change"]
+                                if parsed.get("exit_strategy"):
+                                    prog["exit_strategy"] = str(parsed["exit_strategy"])
+                                if isinstance(parsed.get("kpis"), list) and parsed["kpis"]:
+                                    prog["kpis"] = parsed["kpis"]
+                    except Exception:
+                        pass
+
+            user_steps.append(f"Menyusun Theory of Change dan indikator KPI kontekstual untuk {location}")
             tool_calls.append({
                 "tool": "design_program",
                 "engine": "Program Planning Engine",
