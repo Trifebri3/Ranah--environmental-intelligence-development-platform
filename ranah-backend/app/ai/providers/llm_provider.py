@@ -85,58 +85,83 @@ class HybridLLMProvider:
         messages: list[dict[str, str]],
         temperature: float = 0.25,
     ) -> tuple[str | None, str]:
-        """Returns (response_text_or_None, provider_used)."""
-        provider = self._resolve_provider()
-        if provider == "local_dl_rag":
+        """Returns (response_text_or_None, provider_used). Cascading otomatis antar provider Cloud jika salah satu gagal."""
+        mode = self.configured_mode
+        if mode == "local_only":
             return None, "local_dl_rag"
 
-        try:
-            self.last_error = None
-            if provider == "gemini":
-                model = self._get_env("GEMINI_MODEL", "gemini-3-flash-preview")
-                text, used_model = await self._call_gemini(
-                    self._get_env("GEMINI_API_KEY"), model, system_prompt, messages, temperature
-                )
-                return text, f"gemini:{used_model}"
-            if provider == "groq":
-                model = self._get_env("GROQ_MODEL", "llama-3.3-70b-versatile")
-                text = await self._call_openai_compat(
-                    base_url="https://api.groq.com/openai/v1",
-                    api_key=self._get_env("GROQ_API_KEY"),
-                    model=model,
-                    system_prompt=system_prompt,
-                    messages=messages,
-                    temperature=temperature,
-                )
-                return text, f"groq:{model}"
-            if provider == "openai":
-                base = self._get_env("OPENAI_BASE_URL") or "https://api.openai.com/v1"
-                model = self._get_env("OPENAI_MODEL", "gpt-4o-mini")
-                text = await self._call_openai_compat(
-                    base_url=base,
-                    api_key=self._get_env("OPENAI_API_KEY"),
-                    model=model,
-                    system_prompt=system_prompt,
-                    messages=messages,
-                    temperature=temperature,
-                )
-                return text, f"openai:{model}"
-            if provider == "ollama":
-                model = self._get_env("OLLAMA_MODEL", "llama3.2")
-                text = await self._call_ollama(
-                    self._get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
-                    model,
-                    system_prompt,
-                    messages,
-                    temperature,
-                )
-                return text, f"ollama:{model}"
-        except Exception as exc:
-            safe_err = re.sub(r"([?&]key=)[^&\s'\"]+", r"\1***", str(exc))
-            self.last_error = f"{provider} error: {safe_err[:220]}"
-            return None, "local_dl_rag (fallback)"
+        avail = {
+            "gemini": bool(self._get_env("GEMINI_API_KEY")),
+            "groq": bool(self._get_env("GROQ_API_KEY")),
+            "openai": bool(self._get_env("OPENAI_API_KEY")),
+        }
 
-        return None, "local_dl_rag"
+        if mode in {"gemini", "groq", "openai"}:
+            order = [mode] + [p for p in ("gemini", "groq", "openai") if p != mode and avail.get(p)]
+        elif mode == "ollama":
+            order = ["ollama"]
+        else:
+            order = [p for p in ("gemini", "groq", "openai") if avail.get(p)]
+
+        if not order:
+            if self._check_ollama():
+                order = ["ollama"]
+            else:
+                return None, "local_dl_rag"
+
+        errors: list[str] = []
+        for provider in order:
+            try:
+                if provider == "gemini":
+                    model = self._get_env("GEMINI_MODEL", "gemini-3-flash-preview")
+                    text, used_model = await self._call_gemini(
+                        self._get_env("GEMINI_API_KEY"), model, system_prompt, messages, temperature
+                    )
+                    self.last_error = None
+                    return text, f"gemini:{used_model}"
+                if provider == "groq":
+                    model = self._get_env("GROQ_MODEL", "llama-3.3-70b-versatile")
+                    text = await self._call_openai_compat(
+                        base_url="https://api.groq.com/openai/v1",
+                        api_key=self._get_env("GROQ_API_KEY"),
+                        model=model,
+                        system_prompt=system_prompt,
+                        messages=messages,
+                        temperature=temperature,
+                    )
+                    self.last_error = None
+                    return text, f"groq:{model}"
+                if provider == "openai":
+                    base = self._get_env("OPENAI_BASE_URL") or "https://api.openai.com/v1"
+                    model = self._get_env("OPENAI_MODEL", "gpt-4o-mini")
+                    text = await self._call_openai_compat(
+                        base_url=base,
+                        api_key=self._get_env("OPENAI_API_KEY"),
+                        model=model,
+                        system_prompt=system_prompt,
+                        messages=messages,
+                        temperature=temperature,
+                    )
+                    self.last_error = None
+                    return text, f"openai:{model}"
+                if provider == "ollama":
+                    model = self._get_env("OLLAMA_MODEL", "llama3.2")
+                    text = await self._call_ollama(
+                        self._get_env("OLLAMA_BASE_URL", "http://localhost:11434"),
+                        model,
+                        system_prompt,
+                        messages,
+                        temperature,
+                    )
+                    self.last_error = None
+                    return text, f"ollama:{model}"
+            except Exception as exc:
+                safe_err = re.sub(r"([?&]key=)[^&\s'\"]+", r"\1***", str(exc))
+                errors.append(f"{provider} error: {safe_err[:160]}")
+                continue
+
+        self.last_error = " | ".join(errors)[:300] if errors else None
+        return None, "local_dl_rag (fallback)"
 
     async def _call_gemini(
         self, api_key: str, model: str, system_prompt: str, messages: list[dict[str, str]], temperature: float
@@ -151,7 +176,14 @@ class HybridLLMProvider:
             "contents": contents,
             "generationConfig": {"temperature": temperature, "maxOutputTokens": 1400},
         }
-        candidates = list(dict.fromkeys([model, "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"]))
+        candidates = list(dict.fromkeys([
+            model,
+            "gemini-3-flash-preview",
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-3.1-flash-lite",
+            "gemini-flash-lite-latest",
+        ]))
         last_exc: Exception | None = None
         async with httpx.AsyncClient(timeout=28.0) as client:
             for cand in candidates:
