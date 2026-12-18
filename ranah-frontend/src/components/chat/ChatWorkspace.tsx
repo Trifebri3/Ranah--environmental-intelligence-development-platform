@@ -317,15 +317,19 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
   };
 
   const hasDiscovery = messages.some((m) => m.role === 'assistant');
+  const latestSufficiency = [...messages]
+    .reverse()
+    .find((m) => m.role === 'assistant' && m.metadata?.context_sufficiency)?.metadata?.context_sufficiency || null;
   const hasProblem = Boolean(stageArtifacts.problemMap || stageArtifacts.dataAnalysis);
   const hasFuture = Boolean(stageArtifacts.futureScenario);
   const hasSolution = Boolean(stageArtifacts.solutionProgram);
+  const canOpenProblem = hasProblem || (hasDiscovery && Boolean(latestSufficiency ? latestSufficiency.ready_for_mapping : true));
 
   const stageTabs: { id: JourneyTab; step: string; label: string; ready: boolean; unlocked: boolean; icon: any }[] = [
-    { id: 'discovery', step: '01', label: 'Percakapan & Discovery', ready: hasDiscovery, unlocked: true, icon: MessageSquare },
-    { id: 'problem', step: '02', label: 'Problem Intelligence', ready: hasProblem, unlocked: hasDiscovery, icon: GitFork },
-    { id: 'future', step: '03', label: 'Future Intelligence', ready: hasFuture, unlocked: hasDiscovery && hasProblem, icon: Compass },
-    { id: 'solution', step: '04', label: 'Solution Design', ready: hasSolution, unlocked: hasDiscovery && hasProblem && hasFuture, icon: Lightbulb },
+    { id: 'discovery', step: '01', label: 'Percakapan & Discovery', ready: canOpenProblem, unlocked: true, icon: MessageSquare },
+    { id: 'problem', step: '02', label: 'Problem Intelligence', ready: hasProblem, unlocked: canOpenProblem, icon: GitFork },
+    { id: 'future', step: '03', label: 'Future Intelligence', ready: hasFuture, unlocked: canOpenProblem && hasProblem, icon: Compass },
+    { id: 'solution', step: '04', label: 'Solution Design', ready: hasSolution, unlocked: canOpenProblem && hasProblem && hasFuture, icon: Lightbulb },
   ];
 
   return (
@@ -533,6 +537,40 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                             )}
                           </div>
 
+                          {m.metadata.context_sufficiency && (
+                            <div
+                              className={`p-3 rounded-2xl border text-xs space-y-1.5 ${
+                                m.metadata.context_sufficiency.ready_for_mapping
+                                  ? 'bg-[#E7EDE5]/70 border-[#79947B]/40 text-[#223026]'
+                                  : 'bg-[#FFF8EB] border-[#D8B98A]/60 text-[#6B4E23]'
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-bold">
+                                  {m.metadata.context_sufficiency.ready_for_mapping
+                                    ? `✓ Konteks cukup (${m.metadata.context_sufficiency.location || 'Wilayah teridentifikasi'}) — Siap ke 02 Problem Intelligence`
+                                    : `Konteks belum lengkap (${m.metadata.context_sufficiency.score}%) — Jawab pertanyaan di atas dulu`}
+                                </span>
+                                {m.metadata.context_sufficiency.ready_for_mapping && !hasProblem && (
+                                  <button
+                                    onClick={() => setJourneyTab('problem')}
+                                    className="px-3 py-1 rounded-full bg-[#354F3D] hover:bg-[#2A4031] text-white text-[11px] font-semibold transition"
+                                  >
+                                    Buka 02 Problem Intelligence →
+                                  </button>
+                                )}
+                              </div>
+                              {!m.metadata.context_sufficiency.ready_for_mapping &&
+                                m.metadata.context_sufficiency.missing.length > 0 && (
+                                  <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                                    {m.metadata.context_sufficiency.missing.map((miss, idx) => (
+                                      <li key={idx}>Masih perlu: {miss}</li>
+                                    ))}
+                                  </ul>
+                                )}
+                            </div>
+                          )}
+
                           {m.metadata.user_steps && m.metadata.user_steps.length > 0 && (
                             <details className="text-xs bg-white border border-[#E9E3D8] rounded-xl px-3 py-2">
                               <summary className="cursor-pointer font-medium text-[#4E5E53] flex items-center gap-1.5">
@@ -646,7 +684,7 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                     Pemetaan Masalah, Root Cause & Analisis Data Wilayah
                   </h2>
                 </div>
-                {hasDiscovery && (
+                {canOpenProblem && (
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() =>
@@ -670,15 +708,29 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                 )}
               </div>
 
-              {!hasDiscovery ? (
+              {!canOpenProblem ? (
                 <div className="bg-[#F8F7F2] border border-dashed border-[#D8D3C8] rounded-3xl p-10 text-center space-y-3">
                   <Lock className="w-8 h-8 text-[#9A6F2E] mx-auto" />
                   <div className="font-heading font-bold text-base text-[#223026]">
-                    Tahap 02 masih kosong — mulai ngobrol dulu di Tahap 01
+                    {!hasDiscovery
+                      ? 'Tahap 02 masih kosong — mulai ngobrol dulu di Tahap 01'
+                      : 'Konteks masih umum — lengkapi dulu lewat tanya-jawab di Tahap 01'}
                   </div>
                   <p className="text-xs sm:text-sm text-[#4E5E53] max-w-md mx-auto leading-relaxed">
-                    Ceritakan isu atau topik lingkungan di <b>01 Percakapan &amp; Discovery</b> terlebih dahulu agar RANAH punya konteks nyata untuk memetakan akar masalah (Problem Tree / DPSIR) di sini.
+                    {!hasDiscovery
+                      ? 'Ceritakan isu atau topik lingkungan di 01 Percakapan & Discovery terlebih dahulu agar RANAH punya konteks nyata untuk memetakan akar masalah di sini.'
+                      : 'Pendekatan tiap wilayah berbeda (misalnya pedesaan Kalimantan, Jawa, karst, atau pesisir). Jawab pertanyaan klarifikasi RANAH di Tahap 01 agar peta akar masalah benar-benar mengerucut dan akurat.'}
                   </p>
+                  {latestSufficiency && latestSufficiency.missing.length > 0 && (
+                    <div className="max-w-md mx-auto text-left bg-white border border-[#E9E3D8] rounded-2xl p-3 text-xs text-[#6B4E23] space-y-1">
+                      <div className="font-bold">Informasi yang masih dibutuhkan:</div>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        {latestSufficiency.missing.map((m, idx) => (
+                          <li key={idx}>{m}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <button
                     onClick={() => setJourneyTab('discovery')}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold transition"

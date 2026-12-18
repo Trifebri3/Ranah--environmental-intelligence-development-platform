@@ -607,6 +607,7 @@ async def send_message(
         "user_steps": result.get("user_steps", []),
         "citations": result["citations"],
         "visual_payload": result["visual_payload"],
+        "context_sufficiency": result.get("context_sufficiency"),
         "suggested_followups": result["suggested_followups"],
     }
     asst_msg = Message(

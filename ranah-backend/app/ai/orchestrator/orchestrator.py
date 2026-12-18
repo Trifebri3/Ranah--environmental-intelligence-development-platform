@@ -68,6 +68,73 @@ STRICT_OUT_OF_DOMAIN_PATTERNS = [
 ]
 
 
+REGION_HINTS = [
+    "aceh", "sumatera", "sumatra", "riau", "jambi", "bengkulu", "lampung", "bangka", "belitung",
+    "banten", "jakarta", "jawa", "bandung", "bogor", "garut", "tasik", "cirebon", "baleendah",
+    "semarang", "solo", "surakarta", "yogya", "jogja", "gunungkidul", "surabaya", "malang", "madura",
+    "bali", "lombok", "ntb", "ntt", "kupang", "flores", "sumba",
+    "kalimantan", "pontianak", "samarinda", "balikpapan", "banjarmasin", "palangkaraya", "kapuas", "dayak",
+    "sulawesi", "makassar", "manado", "palu", "kendari", "gorontalo",
+    "maluku", "ambon", "ternate", "papua", "jayapura", "sorong", "merauke",
+    "pesisir", "pantai", "gunung", "pegunungan", "hulu", "hilir", "gambut", "karst", "perkotaan", "pedesaan", "pulau",
+]
+
+
+def _assess_context_sufficiency(
+    user_message: str,
+    history: list[dict[str, str]],
+    explicit_issue_label: str | None,
+    domain: str,
+) -> dict[str, Any]:
+    """Menilai apakah informasi dari percakapan sudah cukup mengerucut untuk masuk ke 02 Problem Intelligence."""
+    user_turns = [m["content"] for m in history if m["role"] == "user"] + [user_message]
+    combined = " ".join(user_turns)
+    combined_lower = combined.lower()
+
+    location = _extract_location(user_message, history)
+    has_named_region = any(re.search(rf"\b{r}\b", combined_lower) for r in REGION_HINTS)
+    has_location = (location != "Wilayah Sasaran") or has_named_region
+
+    if location == "Wilayah Sasaran" and has_named_region:
+        for r in REGION_HINTS:
+            if re.search(rf"\b{r}\b", combined_lower):
+                location = r.title()
+                break
+
+    has_issue = bool(explicit_issue_label) or (domain not in {"general_methodology", "none_out_of_domain"}) or len(combined.split()) >= 5
+    total_words = len(combined.split())
+    # Dianggap punya detail cukup jika sudah minimal 2 giliran tanya-jawab ATAU pengguna sudah menulis penjelasan cukup rinci (>= 18 kata)
+    has_detail = (len(user_turns) >= 2 and total_words >= 12) or total_words >= 20
+
+    known: list[str] = []
+    missing: list[str] = []
+
+    if has_issue:
+        known.append(f"Topik: {explicit_issue_label or domain.replace('_', ' ')}")
+    else:
+        missing.append("Topik atau persoalan lingkungan utama yang dihadapi")
+
+    if has_location:
+        known.append(f"Wilayah: {location}")
+    else:
+        missing.append("Lokasi/daerah spesifik (mis. desa, kabupaten, provinsi — pendekatan Kalimantan, Jawa, & pesisir berbeda)")
+
+    if has_detail:
+        known.append("Detail kondisi & konteks lapangan sudah tersedia")
+    else:
+        missing.append("Detail kondisi lapangan (dampak ke warga, penyebab yang terlihat, atau tujuan yang ingin dicapai)")
+
+    score = int(round(((1 if has_issue else 0) + (1 if has_location else 0) + (1 if has_detail else 0)) / 3 * 100))
+    ready = bool(has_issue and has_location and has_detail)
+    return {
+        "ready_for_mapping": ready,
+        "score": score,
+        "location": location if has_location else None,
+        "known": known,
+        "missing": missing,
+    }
+
+
 def _extract_location(text: str, history: list[dict[str, str]]) -> str:
     combined = text + " " + " ".join(m["content"] for m in history[-4:] if m["role"] == "user")
     # Match "di <lokasi>" or "desa/kecamatan/kabupaten/wilayah <lokasi>" (case-insensitive!)
@@ -769,6 +836,13 @@ class RanahOrchestrator:
             visual_payload = {"type": "program", "data": prog}
 
         # 7. Intelligent Engine Synthesis (Automatic / Rule-based Routing with Seamless Fallback)
+        context_sufficiency = _assess_context_sufficiency(
+            user_message=user_message,
+            history=history,
+            explicit_issue_label=explicit_issue_label,
+            domain=domain,
+        )
+
         rag_context = "\n\n".join(
             f"[Sumber: {c['filename']} | Bagian: {c['section']}]\n{r['text']}"
             for c, r in zip(citations, rag_out["results"])
@@ -785,11 +859,28 @@ class RanahOrchestrator:
                 + (f" Instruksi pribadi: {custom}" if custom else "")
             )
 
+        discovery_guidance = ""
+        if intent == "basic_info":
+            if not context_sufficiency["ready_for_mapping"]:
+                missing_str = "; ".join(context_sufficiency["missing"])
+                discovery_guidance = (
+                    "\n\n[ATURAN WAJIB DISCOVERY]: Informasi dari pengguna MASIH UMUM / BELUM LENGKAP "
+                    f"(yang masih kurang: {missing_str}).\n"
+                    "1. Berikan penjelasan/gambaran awal yang ringkas, empatik, dan relevan (jangan langsung memberi rekomendasi teknis final yang terlalu generik karena pendekatan tiap daerah seperti pedesaan Kalimantan, Jawa, karst, atau pesisir sangat berbeda).\n"
+                    "2. WAJIB akhiri jawaban dengan bagian **'Agar analisis & petanya tepat sasaran, boleh cerita sedikit?'** berisi 2–3 pertanyaan klarifikasi spesifik dan ramah (terutama menanyakan lokasi/daerah, kondisi lapangan yang terlihat, siapa yang terdampak, dan tujuan pengguna)."
+                )
+            else:
+                loc_str = context_sufficiency.get("location") or "wilayah yang Anda sebutkan"
+                discovery_guidance = (
+                    f"\n\n[KONTEKS SUDAH MENGERUCUT — {loc_str}]: Informasi lokasi dan konteks sudah cukup lengkap. "
+                    f"Berikan analisis yang tajam dan spesifik sesuai karakteristik {loc_str}, lalu beri tahu pengguna secara ramah bahwa mereka sekarang sudah bisa membuka tab **02 Problem Intelligence** untuk memetakan akar masalah secara visual."
+                )
+
         augmented_prompt = (
             f"Pertanyaan / Cerita Pengguna: {user_message}\n\n"
             f"Konteks Knowledge Center (gunakan jika relevan dengan topik pengguna):\n{rag_context or 'Belum ada dokumen spesifik di Knowledge Center untuk topik ini — gunakan pengetahuan ilmu lingkungan, regulasi, dan praktik terbaik yang relevan.'}\n\n"
             f"Hasil Analisis RANAH:\n{json.dumps(tool_evidence, ensure_ascii=False)[:3500]}"
-            f"{persona_note}\n\n"
+            f"{persona_note}{discovery_guidance}\n\n"
             "Jawab langsung secara empatik, relevan, jelas, dan konkret terhadap inti permasalahan pengguna. "
             "Jika pertanyaan jelas di luar isu lingkungan & pembangunan (seperti percintaan/pacaran, hiburan, masakan, olahraga, kripto, coding umum), tolak dengan sopan. "
             "Sertakan sitasi sumber bila menggunakan konteks Knowledge Center, tanpa menyebut detail teknis engine AI."
@@ -834,6 +925,7 @@ class RanahOrchestrator:
             "user_steps": user_steps,
             "citations": citations,
             "visual_payload": visual_payload,
+            "context_sufficiency": context_sufficiency,
             "suggested_followups": self._suggest_followups(intent, domain),
         }
 

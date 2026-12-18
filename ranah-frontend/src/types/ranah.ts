@@ -33,6 +33,14 @@ export interface VisualPayload {
   data: any;
 }
 
+export interface ContextSufficiency {
+  ready_for_mapping: boolean;
+  score: number;
+  location?: string | null;
+  known: string[];
+  missing: string[];
+}
+
 export interface MessageMetadata {
   provider?: string;
   classification?: DLClassification;
@@ -40,6 +48,7 @@ export interface MessageMetadata {
   user_steps?: string[];
   citations?: Citation[];
   visual_payload?: VisualPayload | null;
+  context_sufficiency?: ContextSufficiency | null;
   suggested_followups?: string[];
 }
 
