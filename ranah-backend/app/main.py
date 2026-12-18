@@ -481,12 +481,29 @@ def overview(db: Session = Depends(get_db)):
     })
 
 
+def _current_user_id(authorization: str | None = Header(default=None)) -> str:
+    """Ambil user_id (sub) dari Bearer token sesi agar chat & proyek tiap akun terisolasi penuh."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return ""
+    token = authorization.split(" ", 1)[1].strip()
+    claims = verify_session_token(token)
+    return str(claims.get("sub", "")) if claims else ""
+
+
 # -------------------- Conversations & Chat --------------------
 
 @app.get("/api/v1/conversations")
-def list_conversations(db: Session = Depends(get_db)):
+def list_conversations(
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
     _ensure_default_workspace(db)
-    convs = db.query(Conversation).order_by(Conversation.updated_at.desc()).all()
+    convs = (
+        db.query(Conversation)
+        .filter(Conversation.user_id == uid)
+        .order_by(Conversation.updated_at.desc())
+        .all()
+    )
     return _ok([
         {
             "id": c.id,
@@ -499,9 +516,13 @@ def list_conversations(db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/conversations")
-def create_conversation(body: ConversationCreate, db: Session = Depends(get_db)):
+def create_conversation(
+    body: ConversationCreate,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
     proj = _ensure_default_workspace(db)
-    conv = Conversation(project_id=proj.id, title=body.title)
+    conv = Conversation(project_id=proj.id, user_id=uid, title=body.title)
     db.add(conv)
     db.commit()
     db.refresh(conv)
@@ -509,8 +530,12 @@ def create_conversation(body: ConversationCreate, db: Session = Depends(get_db))
 
 
 @app.delete("/api/v1/conversations/{conv_id}")
-def delete_conversation(conv_id: str, db: Session = Depends(get_db)):
-    conv = db.query(Conversation).filter(Conversation.id == conv_id).first()
+def delete_conversation(
+    conv_id: str,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
+    conv = db.query(Conversation).filter(Conversation.id == conv_id, Conversation.user_id == uid).first()
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found")
     db.delete(conv)
@@ -519,8 +544,12 @@ def delete_conversation(conv_id: str, db: Session = Depends(get_db)):
 
 
 @app.get("/api/v1/conversations/{conv_id}/messages")
-def get_messages(conv_id: str, db: Session = Depends(get_db)):
-    conv = db.query(Conversation).filter(Conversation.id == conv_id).first()
+def get_messages(
+    conv_id: str,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
+    conv = db.query(Conversation).filter(Conversation.id == conv_id, Conversation.user_id == uid).first()
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found")
     return _ok([
@@ -536,8 +565,13 @@ def get_messages(conv_id: str, db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/conversations/{conv_id}/messages")
-async def send_message(conv_id: str, body: MessageCreate, db: Session = Depends(get_db)):
-    conv = db.query(Conversation).filter(Conversation.id == conv_id).first()
+async def send_message(
+    conv_id: str,
+    body: MessageCreate,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
+    conv = db.query(Conversation).filter(Conversation.id == conv_id, Conversation.user_id == uid).first()
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found")
     assert runtime.orchestrator is not None
@@ -1114,8 +1148,12 @@ def _project_dto(rec: ProjectWorkspaceRecord, include_session: bool = True) -> d
 
 
 @app.post("/api/v1/projects/from-conversation")
-def create_project_from_conversation(body: ProjectFromConversationRequest, db: Session = Depends(get_db)):
-    conv = db.query(Conversation).filter(Conversation.id == body.conversation_id).first()
+def create_project_from_conversation(
+    body: ProjectFromConversationRequest,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
+    conv = db.query(Conversation).filter(Conversation.id == body.conversation_id, Conversation.user_id == uid).first()
     if not conv or not conv.messages:
         raise HTTPException(status_code=404, detail="Percakapan belum memiliki isi untuk disimpan sebagai proyek")
     proj = _ensure_default_workspace(db)
@@ -1134,7 +1172,7 @@ def create_project_from_conversation(body: ProjectFromConversationRequest, db: S
 
     existing = (
         db.query(ProjectWorkspaceRecord)
-        .filter(ProjectWorkspaceRecord.conversation_id == conv.id)
+        .filter(ProjectWorkspaceRecord.conversation_id == conv.id, ProjectWorkspaceRecord.user_id == uid)
         .first()
     )
     if existing:  # re-saving updates the same project (no duplicates)
@@ -1147,6 +1185,7 @@ def create_project_from_conversation(body: ProjectFromConversationRequest, db: S
 
     rec = ProjectWorkspaceRecord(
         project_id=proj.id,
+        user_id=uid,
         conversation_id=conv.id,
         title=title,
         session_json=json.dumps(session, ensure_ascii=False),
@@ -1158,23 +1197,40 @@ def create_project_from_conversation(body: ProjectFromConversationRequest, db: S
 
 
 @app.get("/api/v1/projects")
-def list_project_workspaces(db: Session = Depends(get_db)):
+def list_project_workspaces(
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
     _ensure_default_workspace(db)
-    rows = db.query(ProjectWorkspaceRecord).order_by(ProjectWorkspaceRecord.updated_at.desc()).all()
+    rows = (
+        db.query(ProjectWorkspaceRecord)
+        .filter(ProjectWorkspaceRecord.user_id == uid)
+        .order_by(ProjectWorkspaceRecord.updated_at.desc())
+        .all()
+    )
     return _ok([_project_dto(r, include_session=False) for r in rows])
 
 
 @app.get("/api/v1/projects/{project_id}")
-def get_project_workspace(project_id: str, db: Session = Depends(get_db)):
-    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id).first()
+def get_project_workspace(
+    project_id: str,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
+    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id, ProjectWorkspaceRecord.user_id == uid).first()
     if not rec:
         raise HTTPException(status_code=404, detail="Proyek tidak ditemukan")
     return _ok(_project_dto(rec))
 
 
 @app.patch("/api/v1/projects/{project_id}")
-def update_project_workspace(project_id: str, body: ProjectUpdateRequest, db: Session = Depends(get_db)):
-    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id).first()
+def update_project_workspace(
+    project_id: str,
+    body: ProjectUpdateRequest,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
+    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id, ProjectWorkspaceRecord.user_id == uid).first()
     if not rec:
         raise HTTPException(status_code=404, detail="Proyek tidak ditemukan")
     if body.title:
@@ -1187,8 +1243,12 @@ def update_project_workspace(project_id: str, body: ProjectUpdateRequest, db: Se
 
 
 @app.delete("/api/v1/projects/{project_id}")
-def delete_project_workspace(project_id: str, db: Session = Depends(get_db)):
-    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id).first()
+def delete_project_workspace(
+    project_id: str,
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
+    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id, ProjectWorkspaceRecord.user_id == uid).first()
     if not rec:
         raise HTTPException(status_code=404, detail="Proyek tidak ditemukan")
     db.delete(rec)
@@ -1197,10 +1257,15 @@ def delete_project_workspace(project_id: str, db: Session = Depends(get_db)):
 
 
 @app.get("/api/v1/projects/{project_id}/document")
-def get_project_document(project_id: str, doc_type: str = "laporan", db: Session = Depends(get_db)):
+def get_project_document(
+    project_id: str,
+    doc_type: str = "laporan",
+    uid: str = Depends(_current_user_id),
+    db: Session = Depends(get_db),
+):
     if doc_type not in {"tor", "proposal", "laporan"}:
         raise HTTPException(status_code=400, detail="doc_type harus tor, proposal, atau laporan")
-    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id).first()
+    rec = db.query(ProjectWorkspaceRecord).filter(ProjectWorkspaceRecord.id == project_id, ProjectWorkspaceRecord.user_id == uid).first()
     if not rec:
         raise HTTPException(status_code=404, detail="Proyek tidak ditemukan")
     session = json.loads(rec.session_json or "{}")

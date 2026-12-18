@@ -118,12 +118,27 @@ def _migrate_knowledge_columns() -> None:
                 conn.execute(text(f"ALTER TABLE knowledge_documents ADD COLUMN {col} {col_def}"))
 
 
+def _migrate_user_isolation_columns() -> None:
+    """Pastikan tabel conversations & project_workspaces punya kolom user_id agar data tiap akun terisolasi."""
+    from sqlalchemy import inspect
+
+    insp = inspect(engine)
+    tables = set(insp.get_table_names())
+    with engine.begin() as conn:
+        for tbl in ("conversations", "project_workspaces"):
+            if tbl in tables:
+                existing = {c["name"] for c in insp.get_columns(tbl)}
+                if "user_id" not in existing:
+                    conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN user_id VARCHAR(64) DEFAULT ''"))
+
+
 def init_db() -> None:
     from app.database import models  # noqa: F401
 
     _ensure_mysql_database_exists(effective_url)
     Base.metadata.create_all(bind=engine)
     _migrate_knowledge_columns()
+    _migrate_user_isolation_columns()
 
 
 def get_database_dialect() -> str:
