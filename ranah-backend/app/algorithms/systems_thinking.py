@@ -87,6 +87,25 @@ DOMAIN_TEMPLATES: dict[str, dict[str, Any]] = {
             ("r1", "r2", "mendukung", "+"),
         ],
     },
+    "environmental_governance": {
+        "title": "Sistem Tata Kelola & Keadilan Lingkungan Wilayah",
+        "dpsir": [
+            ("d1", "Tekanan Ekonomi & Lemahnya Pengawasan Izin", "Driver", 60, 80),
+            ("p1", "Aktivitas Eksploitatif / Ilegal di Dekat Pemukiman", "Pressure", 310, 80),
+            ("s1", "Kerusakan Lahan, Pencemaran Air & Polusi Kebisingan", "State", 560, 80),
+            ("i1", "Risiko Keselamatan, Kesehatan Warga & Konflik Sosial", "Impact", 810, 80),
+            ("r1", "Dokumentasi Bukti & Pelaporan Resmi (Gakkum KLHK/ESDM)", "Response", 310, 250),
+            ("r2", "Penertiban, Pemulihan Ekosistem & Pengawasan Komunitas", "Response", 560, 250),
+        ],
+        "edges": [
+            ("d1", "p1", "mendorong", "+"),
+            ("p1", "s1", "merusak", "+"),
+            ("s1", "i1", "mengancam", "+"),
+            ("r1", "p1", "menghentikan", "-"),
+            ("r2", "s1", "memulihkan", "-"),
+            ("r1", "r2", "memperkuat", "+"),
+        ],
+    },
 }
 
 
@@ -94,15 +113,28 @@ def build_systems_map(
     domain: str = "renewable_energy",
     map_type: str = "DPSIR",
     custom_topic: str | None = None,
+    dynamic_spec: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Build React Flow compatible nodes/edges + NetworkX leverage-point metrics."""
     key = domain if domain in DOMAIN_TEMPLATES else "climate_adaptation"
     tpl = DOMAIN_TEMPLATES[key]
     title = custom_topic or tpl["title"]
+    dpsir_nodes = tpl["dpsir"]
+
+    if dynamic_spec and all(dynamic_spec.get(k) for k in ("driver", "pressure", "state", "impact", "response_1", "response_2")):
+        title = dynamic_spec.get("title") or title
+        dpsir_nodes = [
+            ("d1", str(dynamic_spec["driver"])[:95], "Driver", 60, 80),
+            ("p1", str(dynamic_spec["pressure"])[:95], "Pressure", 310, 80),
+            ("s1", str(dynamic_spec["state"])[:95], "State", 560, 80),
+            ("i1", str(dynamic_spec["impact"])[:95], "Impact", 810, 80),
+            ("r1", str(dynamic_spec["response_1"])[:95], "Response", 310, 250),
+            ("r2", str(dynamic_spec["response_2"])[:95], "Response", 560, 250),
+        ]
 
     G = nx.DiGraph()
     nodes = []
-    for nid, label, category, x, y in tpl["dpsir"]:
+    for nid, label, category, x, y in dpsir_nodes:
         role_label = category
         if map_type.upper() == "PROBLEM_TREE":
             mapping = {

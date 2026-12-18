@@ -562,8 +562,33 @@ class RanahOrchestrator:
         if intent == "diagnose_system":
             t0 = time.perf_counter()
             map_type = "PROBLEM_TREE" if "problem tree" in lower or "akar masalah" in lower else "DPSIR"
-            smap = build_systems_map(domain=domain, map_type=map_type)
-            user_steps.append(f"Menyusun peta sistem {map_type} dan menghitung titik ungkit utama")
+            dynamic_spec: dict[str, str] | None = None
+            if self.demo_mode != "local_only" and self.llm_provider.has_external_llm():
+                convo_excerpt = "\n".join(
+                    f"{m['role']}: {m['content'][:320]}" for m in (history[-6:] + [{"role": "user", "content": user_message}])
+                )
+                map_prompt = (
+                    "Berdasarkan percakapan di bawah ini, buat pemetaan sistem yang 100% SPESIFIK pada topik dan lokasi yang sedang dibahas pengguna.\n"
+                    "Balas HANYA JSON valid (tanpa markdown/penjelasan lain) dengan 7 key berikut (masing-masing singkat 5-12 kata, Bahasa Indonesia):\n"
+                    '{"title":"...","driver":"...","pressure":"...","state":"...","impact":"...","response_1":"...","response_2":"..."}\n\n'
+                    f"Percakapan:\n{convo_excerpt}"
+                )
+                raw_map, _ = await self.llm_provider.generate(
+                    "Anda adalah analis systems thinking lingkungan. Keluarkan HANYA objek JSON murni yang valid.",
+                    [{"role": "user", "content": map_prompt}],
+                    temperature=0.2,
+                )
+                if raw_map:
+                    try:
+                        m_json = re.search(r"\{[\s\S]*\}", raw_map)
+                        if m_json:
+                            parsed = json.loads(m_json.group(0))
+                            if isinstance(parsed, dict):
+                                dynamic_spec = {k: str(v).strip() for k, v in parsed.items() if v}
+                    except Exception:
+                        dynamic_spec = None
+            smap = build_systems_map(domain=domain, map_type=map_type, dynamic_spec=dynamic_spec)
+            user_steps.append(f"Menyusun peta sistem {map_type} sesuai topik diskusi dan menghitung titik ungkit utama")
             tool_calls.append({
                 "tool": "build_systems_map",
                 "engine": "Systems Analysis Engine",
