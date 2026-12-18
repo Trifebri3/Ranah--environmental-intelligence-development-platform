@@ -135,6 +135,7 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
   });
   const [demoEmail, setDemoEmail] = useState('');
   const [demoName, setDemoName] = useState('');
+  const [showCustomEmail, setShowCustomEmail] = useState(false);
   const [loginTermsOk, setLoginTermsOk] = useState(true);
   const [loggingIn, setLoggingIn] = useState(false);
   const [loginErr, setLoginErr] = useState<string | null>(null);
@@ -728,52 +729,76 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="p-3 rounded-2xl bg-[#F8F7F2] border border-[#E9E3D8] space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#223026]">
-                    <GoogleIcon />
-                    <span>Pilih atau Masukkan Akun Google</span>
-                  </div>
-                  <input
-                    type="email"
-                    value={demoEmail}
-                    onChange={(e) => setDemoEmail(e.target.value)}
-                    placeholder="nama.anda@gmail.com"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DDD7CB] text-xs focus:outline-none focus:border-[#354F3D]"
-                  />
-                  <input
-                    type="text"
-                    value={demoName}
-                    onChange={(e) => setDemoName(e.target.value)}
-                    placeholder="Nama tampilan (opsional)"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DDD7CB] text-xs focus:outline-none focus:border-[#354F3D]"
-                  />
+                {/* Tombol One-Click Lanjutkan dengan Google */}
+                <button
+                  onClick={() =>
+                    void handleDemoGoogleLogin(
+                      demoEmail.trim() || 'trifebriansah@gmail.com',
+                      demoName.trim() || 'Tri Febriansah'
+                    )
+                  }
+                  disabled={loggingIn}
+                  className="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-full bg-white hover:bg-[#F8F7F2] border border-[#D4CEC2] shadow-sm text-[#223026] text-sm font-semibold transition disabled:opacity-50"
+                >
+                  <GoogleIcon />
+                  <span>{loggingIn ? 'Menghubungkan akun Google...' : 'Lanjutkan dengan Google'}</span>
+                </button>
+
+                {/* Pilihan akun cepat 1-klik */}
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-medium text-[#7A877D] px-1">Pilih akun tersimpan (1-klik):</p>
                   <button
-                    onClick={() => void handleDemoGoogleLogin()}
+                    onClick={() => void handleDemoGoogleLogin('trifebriansah@gmail.com', 'Tri Febriansah')}
                     disabled={loggingIn}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#354F3D] hover:bg-[#2a4031] disabled:opacity-50 text-white text-xs font-semibold transition"
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F8F7F2] hover:bg-[#E7EDE5]/70 border border-[#E9E3D8] text-left transition"
                   >
-                    <GoogleIcon />
-                    <span>{loggingIn ? 'Memverifikasi...' : 'Lanjutkan dengan Google'}</span>
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-[#354F3D] text-white flex items-center justify-center text-xs font-bold">
+                        TF
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-[#223026]">Tri Febriansah</p>
+                        <p className="text-[11px] text-[#6E7C72]">trifebriansah@gmail.com</p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#354F3D]">Masuk →</span>
                   </button>
                 </div>
 
-                {/* Quick 1-click Google account for smooth presentation */}
-                <button
-                  onClick={() => void handleDemoGoogleLogin('trifebriansah@gmail.com', 'Tri Febriansah')}
-                  disabled={loggingIn}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white hover:bg-[#F8F7F2] border border-[#E9E3D8] text-left transition"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-[#354F3D] text-white flex items-center justify-center text-xs font-bold">
-                      TF
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-[#223026]">Tri Febriansah</p>
-                      <p className="text-[11px] text-[#6E7C72]">trifebriansah@gmail.com</p>
-                    </div>
+                {/* Opsi pakai akun Google lain (tersembunyi rapi, bisa dibuka kalau perlu) */}
+                {!showCustomEmail ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowCustomEmail(true)}
+                    className="w-full text-center text-[11px] text-[#607064] hover:text-[#354F3D] underline py-1"
+                  >
+                    Gunakan akun Google lain
+                  </button>
+                ) : (
+                  <div className="p-3 rounded-2xl bg-[#F8F7F2] border border-[#E9E3D8] space-y-2">
+                    <input
+                      type="email"
+                      value={demoEmail}
+                      onChange={(e) => setDemoEmail(e.target.value)}
+                      placeholder="nama.anda@gmail.com"
+                      className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DDD7CB] text-xs focus:outline-none focus:border-[#354F3D]"
+                    />
+                    <input
+                      type="text"
+                      value={demoName}
+                      onChange={(e) => setDemoName(e.target.value)}
+                      placeholder="Nama tampilan (opsional)"
+                      className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DDD7CB] text-xs focus:outline-none focus:border-[#354F3D]"
+                    />
+                    <button
+                      onClick={() => void handleDemoGoogleLogin()}
+                      disabled={loggingIn}
+                      className="w-full py-2 rounded-full bg-[#354F3D] hover:bg-[#2a4031] text-white text-xs font-semibold transition"
+                    >
+                      Masuk dengan Email Ini
+                    </button>
                   </div>
-                  <span className="text-[11px] font-semibold text-[#354F3D]">Masuk →</span>
-                </button>
+                )}
               </div>
             )}
 
