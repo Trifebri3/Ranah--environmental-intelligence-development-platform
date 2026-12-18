@@ -1,0 +1,103 @@
+@import '@xyflow/react/dist/style.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ranah-ivory: #F8F7F2;
+  --ranah-white: #FFFFFF;
+  --ranah-sage: #E7EDE5;
+  --ranah-muted-green: #79947B;
+  --ranah-forest: #354F3D;
+  --ranah-muted-blue: #71899B;
+  --ranah-sand: #D8B98A;
+  --ranah-warm-gray: #E9E3D8;
+  --ranah-coral: #B96D61;
+  --ranah-ink: #223026;
+  --ranah-ink-soft: #4E5E53;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--ranah-ivory);
+  color: var(--ranah-ink);
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+/* WCAG 2.2 AA Clear Keyboard Focus */
+*:focus-visible {
+  outline: 2.5px solid #354F3D;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Accessibility Modes */
+html[data-text-scale="large"] {
+  font-size: 112.5%;
+}
+html[data-text-scale="xlarge"] {
+  font-size: 125%;
+}
+
+html[data-high-contrast="true"] body {
+  background-color: #FFFFFF;
+  color: #0F1711;
+}
+html[data-high-contrast="true"] .border-ranah-warmGray,
+html[data-high-contrast="true"] .border-slate-200 {
+  border-color: #354F3D !important;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Comfortable Markdown Prose inside RANAH AI Responses */
+.markdown-body {
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: #223026;
+}
+.markdown-body h3 {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 0.75rem;
+  margin-bottom: 0.4rem;
+  color: #354F3D;
+}
+.markdown-body p {
+  margin-bottom: 0.65rem;
+}
+.markdown-body ul, .markdown-body ol {
+  margin-left: 1.35rem;
+  margin-bottom: 0.65rem;
+  list-style-type: disc;
+}
+.markdown-body ol {
+  list-style-type: decimal;
+}
+.markdown-body li {
+  margin-bottom: 0.25rem;
+}
+.markdown-body code {
+  background: #E7EDE5;
+  color: #223026;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  font-size: 0.85em;
+}
+.markdown-body hr {
+  margin: 0.85rem 0;
+  border-color: #E9E3D8;
+}

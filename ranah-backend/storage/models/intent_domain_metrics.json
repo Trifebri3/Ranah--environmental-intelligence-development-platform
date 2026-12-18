@@ -1,0 +1,46 @@
+{
+  "model_name": "RANAH MultiTaskIntentDomainNet (PyTorch)",
+  "architecture": "Word (1,2)-gram TF-IDF -> Linear(96) + LayerNorm + GELU + Dropout(0.4) -> Dual Heads (Intent & Domain)",
+  "total_samples": 388,
+  "train_samples": 310,
+  "val_samples": 78,
+  "epochs": 75,
+  "seed": 42,
+  "val_intent_accuracy": 0.859,
+  "val_intent_macro_f1": 0.7941,
+  "val_domain_accuracy": 0.8205,
+  "val_domain_macro_f1": 0.7926,
+  "training_history": [
+    {
+      "epoch": 15,
+      "train_loss": 1.4042,
+      "val_loss": 1.759,
+      "val_intent_acc": 0.8462
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.9594,
+      "val_loss": 1.824,
+      "val_intent_acc": 0.8462
+    },
+    {
+      "epoch": 45,
+      "train_loss": 0.9155,
+      "val_loss": 1.923,
+      "val_intent_acc": 0.8462
+    },
+    {
+      "epoch": 60,
+      "train_loss": 0.8782,
+      "val_loss": 1.8631,
+      "val_intent_acc": 0.8462
+    },
+    {
+      "epoch": 75,
+      "train_loss": 0.8801,
+      "val_loss": 1.8446,
+      "val_intent_acc": 0.8462
+    }
+  ],
+  "artifact_path": "C:\\AI PROJECT\\DATA SAINS UAS\\ranah-backend\\storage\\models\\intent_domain_net.pt"
+}

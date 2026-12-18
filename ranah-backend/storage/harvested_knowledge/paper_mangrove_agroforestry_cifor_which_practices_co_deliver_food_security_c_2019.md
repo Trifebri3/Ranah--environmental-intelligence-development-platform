@@ -1,0 +1,12 @@
+# Which practices co‐deliver food security, climate change mitigation and adaptation, and combat land degradation and desertification?
+
+**Jenis Publikasi**: Article (Peer-Reviewed / OpenAlex)  
+**Penulis**: Pete Smith, Katherine V. Calvin, Johnson Ndi Nkem, Donovan R. Campbell, Francesco Cherubini  
+**Tahun**: 2019 | **Sitasi**: 562  
+**Penerbit / Jurnal**: Global Change Biology  
+**Tautan / DOI**: https://doi.org/10.1111/gcb.14878  
+**Kata Kunci**: Food security, Land degradation, Land management, Sustainable land management, Desertification, Land use
+
+## Abstrak & Ringkasan Ilmiah
+
+There is a clear need for transformative change in the land management and food production sectors to address the global land challenges of climate change mitigation, climate change adaptation, combatting land degradation and desertification, and delivering food security (referred to hereafter as "land challenges"). We assess the potential for 40 practices to address these land challenges and find that: Nine options deliver medium to large benefits for all four land challenges. A further two options have no global estimates for adaptation, but have medium to large benefits for all other land challenges. Five options have large mitigation potential (>3 Gt CO2 eq/year) without adverse impacts on the other land challenges. Five options have moderate mitigation potential, with no adverse impacts on the other land challenges. Sixteen practices have large adaptation potential (>25 million people benefit), without adverse side effects on other land challenges. Most practices can be applied without competing for available land. However, seven options could result in competition for land. A large number of practices do not require dedicated land, including several land management options, all value chain options, and all risk management options. Four options could greatly increase competition for land if applied at a large scale, though the impact is scale and context specific, highlighting the need for safeguards to ensure that expansion of land for mitigation does not impact natural systems and food security. A number of practices, such as increased food productivity, dietary change and reduced food loss and waste, can reduce demand for land conversion, thereby potentially freeing-up land and creating opportunities for enhanced implementation of other practices, making them important components of portfolios of practices to address the combined land challenges.

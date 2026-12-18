@@ -1,0 +1,51 @@
+{
+  "model_name": "RANAH EnvironmentalRiskResNet (PyTorch)",
+  "architecture": "Tabular Residual MLP (21 -> 128 -> 2x ResBlock[BatchNorm+SiLU+Dropout] -> 3 Multi-Task Heads)",
+  "dataset": "ranah_synthetic_villages.csv",
+  "data_provenance": "SYNTHETIC",
+  "total_rows": 3000,
+  "train_rows": 2400,
+  "test_rows": 600,
+  "epochs": 45,
+  "seed": 42,
+  "test_risk_rmse": 2.3294,
+  "test_risk_mae": 1.8241,
+  "test_risk_r2": 0.9606,
+  "test_sustainability_rmse": 2.9375,
+  "test_sustainability_r2": 0.9273,
+  "test_risk_level_accuracy": 0.935,
+  "test_risk_level_macro_f1": 0.8617,
+  "training_history": [
+    {
+      "epoch": 9,
+      "train_loss": 28.5235,
+      "val_risk_rmse": 2.5991,
+      "val_risk_cls_acc": 0.9383
+    },
+    {
+      "epoch": 18,
+      "train_loss": 22.8631,
+      "val_risk_rmse": 2.5068,
+      "val_risk_cls_acc": 0.9267
+    },
+    {
+      "epoch": 27,
+      "train_loss": 20.7209,
+      "val_risk_rmse": 2.3335,
+      "val_risk_cls_acc": 0.9383
+    },
+    {
+      "epoch": 36,
+      "train_loss": 19.9578,
+      "val_risk_rmse": 2.3134,
+      "val_risk_cls_acc": 0.9367
+    },
+    {
+      "epoch": 45,
+      "train_loss": 18.1565,
+      "val_risk_rmse": 2.3294,
+      "val_risk_cls_acc": 0.935
+    }
+  ],
+  "artifact_path": "C:\\AI PROJECT\\DATA SAINS UAS\\ranah-backend\\storage\\models\\env_risk_resnet.pt"
+}

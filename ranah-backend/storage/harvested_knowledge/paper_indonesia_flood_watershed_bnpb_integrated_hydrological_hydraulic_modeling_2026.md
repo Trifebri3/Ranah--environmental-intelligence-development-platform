@@ -1,0 +1,12 @@
+# Integrated hydrological-hydraulic modeling for the 2025 Jakarta flood and its implications for urban resilience
+
+**Jenis Publikasi**: Article (Peer-Reviewed / OpenAlex)  
+**Penulis**: Muhammad Syahril Badri Kusuma, Firman Pratama, Faizal Immaddudin Wira Rohmat, Siska Wulandari, Winda Wijayasari  
+**Tahun**: 2026 | **Sitasi**: 0  
+**Penerbit / Jurnal**: Results in Engineering  
+**Tautan / DOI**: https://doi.org/10.1016/j.rineng.2026.113930  
+**Kata Kunci**: Flood myth, Environmental planning, Resilience (materials science), Geography, Environmental resource management, Vulnerability (computing)
+
+## Abstrak & Ringkasan Ilmiah
+
+Despite numerous meetings and impressive initiatives, floods in Jakarta remain an unresolved challenge. The March 2025 Jakarta flood, particularly in the Ciliwung Watershed, caused by heavy rainfall and worsened by rapid suburban development, became one of the city's worst in recent years, killing nine people, displacing over 90,000 residents, and causing major damage. This study employs a combined dual-step modeling approach, integrating HEC-HMS (Hydrologic Engineering Center's Hydrologic Modeling System) hydrological simulation followed by HEC-RAS (Hydrologic Engineering Center's River Analysis System) 2D hydraulic modeling to analyze the flood event. The model input data includes GSMaP satellite rainfall data, observed flow at stream gauges (Katulampa, Depok, and Manggarai), and a FABDEM (Forest and Buildings removed Copernicus DEM) terrain enhanced with OpenStreetMap building data. The modeled hydrographs demonstrated satisfactory performance based on the Nash–Sutcliffe efficiency (NSE: 0.52–0.64), Root Mean Square Error (RMSE: 5.83–12.85), and Percent Bias (PBIAS: 12.32–30.12%) with inundation depths ranging from 30 to 150 cm. The modeling results are consistent with official flood maps and field reports, with potential improvements through the inclusion of additional hydraulic components, such as local drainage networks and secondary channels, which were not explicitly represented in the present model due to data availability, study scope, and computational approaches. The results confirm that coupling hydrological and hydraulic models improves understanding of the urban flood event, as well as suggesting the importance of integrating structural (e.g., river normalization, pumping stations) and non-structural approaches (e.g., early warning systems, community-based risk reduction).

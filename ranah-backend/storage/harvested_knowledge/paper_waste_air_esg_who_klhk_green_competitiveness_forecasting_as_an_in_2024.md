@@ -1,0 +1,12 @@
+# Green Competitiveness Forecasting as an Instrument for Sustainable Business Transformation
+
+**Jenis Publikasi**: Article (Peer-Reviewed / OpenAlex)  
+**Penulis**: Oleksii Valentynovych Lyulyov, Olena Y. Chygryn, Tetyana Pimonenko, Andrew Zimbroff, Zbigniew Makieła  
+**Tahun**: 2024 | **Sitasi**: 25  
+**Penerbit / Jurnal**: Forum Scientiae Oeconomia  
+**Tautan / DOI**: https://doi.org/10.23762/fso_vol12_no2_1  
+**Kata Kunci**: Autoregressive integrated moving average, Business, Sustainable development, Competitive advantage, Value (mathematics), Context (archaeology)
+
+## Abstrak & Ringkasan Ilmiah
+
+Modern conditions for transforming the business environment in the context of implementing sustainable development goals, decarbonising the economy, and ensuring climate neutrality determine the need to implement effective measures at the level of individual enterprises. External challenges determine the urgency of strengthening enterprises' green competitive advantages and forming an integral level of green competitiveness. The paper offers a methodological basis for the long-term forecasting of enterprises' green competitiveness levels. The key object of the research is a set of companies representing the machine building, agriculture, and food industries, as strategic branches of Ukraine’s economy. The period of 2020–2028 was chosen as the interval for foresight. The application of autoregressive integrated ARIMA modelling by means of the non-linear least squares method made it possible to determine transformation vectors, marketing determinants, and target orientations for increasing the integral level of green competitiveness. The assessment of the results showed that the leading enterprises in the optimistic scenario are PJSC "SVF Agrotron" (agro-industrial complex), where the predictive value of green competitiveness is 0.84; PJSC "Wimm-Bill-Dunn Ukraine" (food industry), for which the predictive value is 0.73; and PJSC "Motor Sich" (mechanical engineering), for which the predictive value of green competitiveness is 0.74. The results of the evaluation revealed the leading enterprises according to the optimistic scenario for the agro-industrial complex, food industry, and mechanical engineering. The research substantiates the claim that the priorities of the strategy for increasing the level of green competitiveness and the relevant determinants of its implementation should be determined considering the transformation scenarios of its level.

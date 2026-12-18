@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Environment & Secrets (NEVER commit API keys!)
+.env
+.env.local
+.env.*.local
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# Local runtime DB & uploads (keep trained artifacts & seed data)
+ranah-backend/storage/ranah.db
+ranah-backend/storage/test_ranah.db
+ranah-backend/storage/tts_cache/
+ranah-backend/storage/uploads/*
+!ranah-backend/storage/uploads/.gitkeep
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,10 @@
+# Biogas
+
+**Sumber**: KESDM / Wikipedia ID  
+**URL**: https://id.wikipedia.org/wiki/Biogas  
+**Domain**: rural_renewable_energy_iesr
+
+Biogas merupakan gas yang dihasilkan oleh aktivitas anaerobik yang mendegradasi bahan-bahan organik. Contoh dari bahan organik ini adalah kotoran, limbah domestik, mikroalga beserta residunya, atau setiap limbah organik yang dapat diurai oleh makhluk hidup dalam kondisi anaerobik. Kandungan utama dalam biogas adalah metana dan karbon dioksida. Biogas merupakan sumber energi terbarukan dan ramah lingkungan. Energi dari biogas dapat digunakan sebagai bahan bakar kendaraan maupun untuk menghasilkan listrik.
+Penyusun utama biogas adalah metana (CH4), karbon dioksida (CO2), amonia (NH3), hidrogen sulfida (H2S) , oksigen(O2), dan beberapa gas lain. Gas metana, hidrogen, dan karbon monoksida dapat dibakar atau dioksidasi dengan oksigen sehingga melepaskan energi. Energi inilah yang nantinya akan dijadikan sebagai bahan bakar. Energi ini dapat digunakan untuk pelbagai tujuan pemanasan, seperti memasak. Energi ini juga dapat digunakan sebagai listrik.
+Biogas dihasilkan dari degradasi anaerobik dengan menggunakan organisme anaerobik. Organisme ini akan mencerna material organik tersebut dalam baik dalam sistem yang bermacam-macam, seperti kontinu, semi-kontinu, ataupun tertutup. Sistem ini mendukung organisme tersebut untuk mengubah biomassa dari materi organik menjadi biogas. Sistem ini disebut biodigester atau bioreaktor. Selain pada sistem buatan, degradasi anaerobik juga terjadi di alam dan menjadi proses penting dalam siklus karbon.
+Beberapa sampah organik lebih sulit untuk didegradasi dibandingkan dengan yang lain. Sampah makanan, lemak, minyak, dan rumput-rumputan merupakan sampah organik yang paling mudah untuk diproses, sedangkan limbah ternak biasanya paling sulit. Oleh karena itu, proses produksi biogas biasanya mencampurkan beberapa sampah sekaligus pada satu bioreaktor yang sama untuk dapat meningkatkan produksi biogas. Cara ini disebut dengan ko-digesti. Selain itu, bioreaktor juga dapat dibuat lebih hangat di antara suhu 30 sampai 38 derajat celcius agar sampah lebih cepat terurai.

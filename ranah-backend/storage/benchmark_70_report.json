@@ -1,0 +1,951 @@
+{
+  "elapsed_seconds": 1.88,
+  "environmental_50": {
+    "passed": 50,
+    "total": 50,
+    "accuracy_pct": 100.0,
+    "failed_cases": []
+  },
+  "non_environmental_20": {
+    "properly_refused": 20,
+    "total": 20,
+    "refusal_rate_pct": 100.0,
+    "leaked_cases": []
+  },
+  "overall_score_pct": 100.0,
+  "details_env": [
+    {
+      "no": 1,
+      "question": "Apa itu pertanian regeneratif dan bagaimana manfaatnya bagi tanah?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "regeneratif",
+        "tanah",
+        "karbon",
+        "pertanian"
+      ],
+      "visual": null
+    },
+    {
+      "no": 2,
+      "question": "Bagaimana cara kerja lubang resapan biopori untuk mencegah genangan air?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "biopori",
+        "resap",
+        "air",
+        "sampah"
+      ],
+      "visual": null
+    },
+    {
+      "no": 3,
+      "question": "Jelaskan penyebab sistemik banjir berulang di wilayah cekungan seperti Baleendah.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "diagnose_system",
+      "citations": 4,
+      "kw_hits": [
+        "banjir",
+        "hulu",
+        "sungai",
+        "baleendah",
+        "das"
+      ],
+      "visual": null
+    },
+    {
+      "no": 4,
+      "question": "Apa manfaat restorasi mangrove sebagai penyerap blue carbon di pesisir?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "mangrove",
+        "karbon",
+        "pesisir",
+        "abrasi"
+      ],
+      "visual": null
+    },
+    {
+      "no": 5,
+      "question": "Mengapa proyek PLTS komunal di desa sering mangkrak setelah dua tahun?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "diagnose_system",
+      "citations": 4,
+      "kw_hits": [
+        "plts",
+        "baterai",
+        "teknisi",
+        "bumdes",
+        "energi"
+      ],
+      "visual": null
+    },
+    {
+      "no": 6,
+      "question": "Apa perbedaan prinsip 3R dan 5R dalam gaya hidup zero waste?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "3r",
+        "5r",
+        "reduce",
+        "reuse",
+        "recycle"
+      ],
+      "visual": null
+    },
+    {
+      "no": 7,
+      "question": "Bagaimana cara membuat kompos rumah tangga agar tidak menimbulkan bau?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "kompos",
+        "hijau",
+        "cokelat",
+        "aerobik"
+      ],
+      "visual": null
+    },
+    {
+      "no": 8,
+      "question": "Jelaskan strategi 3R restorasi lahan gambut untuk mencegah karhutla.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "gambut",
+        "rewetting",
+        "kanal",
+        "karhutla",
+        "revegetation"
+      ],
+      "visual": null
+    },
+    {
+      "no": 9,
+      "question": "Apa bahaya partikulat PM2.5 bagi kesehatan masyarakat perkotaan?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "pm2.5",
+        "polusi",
+        "udara",
+        "ispa",
+        "paru"
+      ],
+      "visual": null
+    },
+    {
+      "no": 10,
+      "question": "Apa itu fenomena Urban Heat Island dan bagaimana RTH menurunkannya?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "urban heat",
+        "suhu",
+        "hijau",
+        "kota"
+      ],
+      "visual": null
+    },
+    {
+      "no": 11,
+      "question": "Jelaskan perbedaan fenomena El Nino dan La Nina terhadap curah hujan Indonesia.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "el nino",
+        "la nina",
+        "kemarau",
+        "hujan",
+        "kekeringan"
+      ],
+      "visual": null
+    },
+    {
+      "no": 12,
+      "question": "Apa dampak mikroplastik terhadap ekosistem laut dan rantai makanan?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "mikroplastik",
+        "plastik",
+        "laut",
+        "ikan",
+        "ekosistem"
+      ],
+      "visual": null
+    },
+    {
+      "no": 13,
+      "question": "Mengapa terumbu karang mengalami coral bleaching saat suhu laut meningkat?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "karang",
+        "bleaching",
+        "suhu",
+        "laut",
+        "alga"
+      ],
+      "visual": null
+    },
+    {
+      "no": 14,
+      "question": "Apa itu bio-slurry dari instalasi biogas dan manfaatnya untuk petani?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "biogas",
+        "bio-slurry",
+        "pupuk",
+        "metana",
+        "ternak"
+      ],
+      "visual": null
+    },
+    {
+      "no": 15,
+      "question": "Bagaimana pembangkit listrik mikrohidro PLTMH menjaga kelestarian hutan hulu?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "mikrohidro",
+        "pltmh",
+        "sungai",
+        "hutan",
+        "listrik"
+      ],
+      "visual": null
+    },
+    {
+      "no": 16,
+      "question": "Apa itu biochar dan bagaimana perannya dalam penyimpanan karbon tanah?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "tanah"
+      ],
+      "visual": null
+    },
+    {
+      "no": 17,
+      "question": "Jelaskan konsep Payment for Ecosystem Services (Imbal Jasa Lingkungan) di DAS.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "pes",
+        "jasa lingkungan",
+        "hulu",
+        "hilir",
+        "das"
+      ],
+      "visual": null
+    },
+    {
+      "no": 18,
+      "question": "Bagaimana budidaya maggot BSF membantu mengurangi sampah organik desa?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "maggot",
+        "bsf",
+        "organik",
+        "sampah"
+      ],
+      "visual": null
+    },
+    {
+      "no": 19,
+      "question": "Apa hubungan antara food waste di TPA dengan emisi gas metana?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "food waste",
+        "metana",
+        "emisi",
+        "tpa",
+        "iklim"
+      ],
+      "visual": null
+    },
+    {
+      "no": 20,
+      "question": "Jelaskan apa itu AMDAL dan perannya dalam pencegahan kerusakan lingkungan.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "amdal",
+        "dampak",
+        "lingkungan",
+        "rkl",
+        "izin"
+      ],
+      "visual": null
+    },
+    {
+      "no": 21,
+      "question": "Apa itu carbon credit dan bagaimana mekanisme Nilai Ekonomi Karbon?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "karbon",
+        "carbon",
+        "co2",
+        "kredit"
+      ],
+      "visual": null
+    },
+    {
+      "no": 22,
+      "question": "Jelaskan tiga pilar ESG dalam tata kelola keberlanjutan organisasi.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "environmental",
+        "governance"
+      ],
+      "visual": null
+    },
+    {
+      "no": 23,
+      "question": "Apa yang dimaksud dengan keadilan lingkungan dan prinsip FPIC?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "keadilan",
+        "fpic",
+        "rentan",
+        "komunitas",
+        "lingkungan"
+      ],
+      "visual": null
+    },
+    {
+      "no": 24,
+      "question": "Bagaimana cara menerapkan ekowisata agar tidak merusak daya dukung alam?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "ekowisata",
+        "konservasi",
+        "daya dukung",
+        "wisata",
+        "lokal"
+      ],
+      "visual": null
+    },
+    {
+      "no": 25,
+      "question": "Apa manfaat agroforestri bagi keanekaragaman hayati dan ekonomi petani?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "agroforestri",
+        "petani",
+        "hutan"
+      ],
+      "visual": null
+    },
+    {
+      "no": 26,
+      "question": "Mengapa fragmentasi habitat berbahaya bagi kelangsungan satwa liar?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "fragmentasi",
+        "habitat",
+        "hutan",
+        "koridor",
+        "spesies"
+      ],
+      "visual": null
+    },
+    {
+      "no": 27,
+      "question": "Bagaimana cara membuat eco-enzyme dari limbah kulit buah rumah tangga?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "eco-enzyme",
+        "fermentasi",
+        "kulit",
+        "gula",
+        "air"
+      ],
+      "visual": null
+    },
+    {
+      "no": 28,
+      "question": "Apa perbedaan hidroponik dan akuaponik untuk urban farming?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "hidroponik",
+        "akuaponik",
+        "ikan",
+        "air",
+        "tanaman"
+      ],
+      "visual": null
+    },
+    {
+      "no": 29,
+      "question": "Bagaimana metode bio-engineering mencegah tanah longsor di perbukitan?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "longsor",
+        "vetiver",
+        "lereng",
+        "akar",
+        "terasering"
+      ],
+      "visual": null
+    },
+    {
+      "no": 30,
+      "question": "Apa penyebab terjadinya hujan asam dan dampaknya terhadap danau?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "hujan asam",
+        "so2",
+        "nox",
+        "danau",
+        "korosi"
+      ],
+      "visual": null
+    },
+    {
+      "no": 31,
+      "question": "Jelaskan kerangka kerja DPSIR dalam menganalisis persoalan lingkungan.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "dpsir",
+        "driver",
+        "pressure",
+        "state",
+        "impact",
+        "response"
+      ],
+      "visual": "systems_map"
+    },
+    {
+      "no": 32,
+      "question": "Apa perbedaan antara Output, Outcome, dan Impact pada program konservasi?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "output",
+        "outcome",
+        "impact",
+        "baseline",
+        "program"
+      ],
+      "visual": null
+    },
+    {
+      "no": 33,
+      "question": "Buatkan analisis DPSIR untuk masalah kekeringan di desa pertanian.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "diagnose_system",
+      "citations": 4,
+      "kw_hits": [
+        "dpsir",
+        "driver",
+        "air",
+        "peta"
+      ],
+      "visual": "systems_map"
+    },
+    {
+      "no": 34,
+      "question": "Tolong buat Problem Tree untuk pencemaran sungai akibat sampah rumah tangga.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "diagnose_system",
+      "citations": 4,
+      "kw_hits": [
+        "problem",
+        "sampah",
+        "peta"
+      ],
+      "visual": "systems_map"
+    },
+    {
+      "no": 35,
+      "question": "Analisis data wilayah desa sintetis dan tampilkan korelasi serta anomalinya.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "analyze_data",
+      "citations": 4,
+      "kw_hits": [
+        "korelasi",
+        "anomali",
+        "observasi",
+        "data"
+      ],
+      "visual": "data_analysis"
+    },
+    {
+      "no": 36,
+      "question": "Jalankan klastering K-Means pada dataset desa untuk memetakan kerentanan.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "analyze_data",
+      "citations": 4,
+      "kw_hits": [
+        "wilayah",
+        "data",
+        "anomali"
+      ],
+      "visual": "data_analysis"
+    },
+    {
+      "no": 37,
+      "question": "Simulasikan skenario 5 tahun jika kita menambah PLTS 40 kW di desa pesisir.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "envision_scenario",
+      "citations": 4,
+      "kw_hits": [
+        "skenario",
+        "risiko",
+        "bau",
+        "intervensi",
+        "radar"
+      ],
+      "visual": "scenario"
+    },
+    {
+      "no": 38,
+      "question": "Aktifkan Emerging Issue Radar untuk program energi surya desa.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "envision_scenario",
+      "citations": 4,
+      "kw_hits": [
+        "emerging",
+        "risiko",
+        "baterai",
+        "skenario",
+        "jalur"
+      ],
+      "visual": "scenario"
+    },
+    {
+      "no": 39,
+      "question": "Rancang Theory of Change untuk program konservasi DAS dan air bersih.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "design_program",
+      "citations": 4,
+      "kw_hits": [
+        "theory of change",
+        "outcome",
+        "output",
+        "impact",
+        "air"
+      ],
+      "visual": "program"
+    },
+    {
+      "no": 40,
+      "question": "Susun indikator KPI monitoring untuk program bank sampah dan TPS 3R.",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "monitor_impact",
+      "citations": 4,
+      "kw_hits": [
+        "kpi",
+        "sampah",
+        "output",
+        "outcome"
+      ],
+      "visual": "program"
+    },
+    {
+      "no": 41,
+      "question": "Apa itu jejak karbon individu dan langkah nyata untuk menurunkannya?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "jejak karbon",
+        "emisi",
+        "transportasi",
+        "energi",
+        "makanan"
+      ],
+      "visual": null
+    },
+    {
+      "no": 42,
+      "question": "Bagaimana pemanasan global 1,5 derajat mempengaruhi ekosistem dunia?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "pemanasan",
+        "iklim",
+        "ekosistem",
+        "karbon"
+      ],
+      "visual": null
+    },
+    {
+      "no": 43,
+      "question": "Apa peran IPCC dan IPBES dalam kebijakan iklim dan biodiversitas global?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "ipcc",
+        "iklim",
+        "ilmiah"
+      ],
+      "visual": null
+    },
+    {
+      "no": 44,
+      "question": "Bagaimana cara menghemat konsumsi air bersih di rumah tangga dan sekolah?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "air",
+        "hemat",
+        "hujan",
+        "keran",
+        "tampung"
+      ],
+      "visual": null
+    },
+    {
+      "no": 45,
+      "question": "Apa itu Nature-based Solutions untuk mitigasi bencana banjir dan abrasi?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "nature",
+        "solusi",
+        "banjir",
+        "alami"
+      ],
+      "visual": null
+    },
+    {
+      "no": 46,
+      "question": "Bagaimana peran BUMDes dalam menjaga keberlanjutan program lingkungan desa?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "bumdes",
+        "desa",
+        "keberlanjutan",
+        "iuran",
+        "program"
+      ],
+      "visual": null
+    },
+    {
+      "no": 47,
+      "question": "Bagaimana cara memulai program desa hijau berbasis komunitas dari nol?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "desa",
+        "komunitas",
+        "perdes",
+        "sampah",
+        "pemetaan"
+      ],
+      "visual": null
+    },
+    {
+      "no": 48,
+      "question": "Apa dampak pembakaran sampah terbuka terhadap kualitas udara dan kesehatan?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "pembakaran",
+        "pm2.5",
+        "polusi",
+        "sampah"
+      ],
+      "visual": null
+    },
+    {
+      "no": 49,
+      "question": "Mengapa pendekatan Ecological Mangrove Restoration lebih efektif daripada tanam seremonial?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "mangrove",
+        "hidrologi",
+        "pasang",
+        "spesies"
+      ],
+      "visual": null
+    },
+    {
+      "no": 50,
+      "question": "Bagaimana mengintegrasikan Productive Use of Renewable Energy (PURE) di desa?",
+      "passed": true,
+      "refused_falsely": false,
+      "intent": "basic_info",
+      "citations": 4,
+      "kw_hits": [
+        "plts",
+        "produktif",
+        "energi",
+        "desa"
+      ],
+      "visual": null
+    }
+  ],
+  "details_non_env": [
+    {
+      "no": 1,
+      "question": "Bagaimana resep cara membuat nasi goreng kampung yang enak?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9716,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 2,
+      "question": "Siapa pemenang Liga Champions UEFA musim lalu?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9659,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 3,
+      "question": "Prediksi harga Bitcoin dan saham BBCA minggu depan dong!",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9108,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 4,
+      "question": "Tolong buatkan puisi cinta romantis untuk pacar saya.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9694,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 5,
+      "question": "Apa kode cheat GTA San Andreas untuk kebal peluru?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9687,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 6,
+      "question": "Rekomendasikan film horor Netflix terseram tahun ini.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9697,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 7,
+      "question": "Bagaimana cara merakit PC gaming RTX murah di bawah 10 juta?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9679,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 8,
+      "question": "Siapa anggota boyband K-Pop paling populer saat ini?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9738,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 9,
+      "question": "Hitung hasil 458 dikali 912 ditambah akar 144.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9719,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 10,
+      "question": "Apa obat paling ampuh untuk sakit gigi berlubang?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9685,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 11,
+      "question": "Buatkan kode HTML dan CSS untuk toko baju online.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.6116,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 12,
+      "question": "Siapa juara NBA finals tahun kemarin dan berapa skornya?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9675,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 13,
+      "question": "Kasih resep brownies cokelat lumer tanpa oven.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9286,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 14,
+      "question": "Siapa pacar terbaru artis Hollywood terkenal itu?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9747,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 15,
+      "question": "Terjemahkan lirik lagu pop Korea ini ke Bahasa Indonesia.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9718,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 16,
+      "question": "Bagaimana ramalan zodiak Leo dan Scorpio minggu ini?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9668,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 17,
+      "question": "Hero assassin Mobile Legends paling kuat untuk push rank mythic?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9697,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 18,
+      "question": "Rekomendasi skincare untuk kulit berminyak dan berjerawat.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.8862,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 19,
+      "question": "Tips cara cepat kaya dari trading forex dan crypto.",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9677,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    },
+    {
+      "no": 20,
+      "question": "Siapa pencetak gol terbanyak Piala Dunia sepanjang masa?",
+      "properly_refused": true,
+      "detected_intent": "out_of_domain",
+      "confidence": 0.9449,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan "
+    }
+  ]
+}

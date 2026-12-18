@@ -1,0 +1,33 @@
+{
+  "name": "RANAH — Environmental Intelligence Buddy",
+  "short_name": "RANAH",
+  "description": "Ruang kerja cerdas & teman lingkungan untuk memahami persoalan, menganalisis data, dan merancang solusi berkelanjutan.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F7F2",
+  "theme_color": "#354F3D",
+  "lang": "id",
+  "categories": ["education", "productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ngobrol dengan RANAH AI",
+      "short_name": "Ngobrol",
+      "url": "/?tab=ngobrol"
+    },
+    {
+      "name": "Perjalananku & Eco Challenge",
+      "short_name": "Perjalananku",
+      "url": "/?tab=perjalananku"
+    }
+  ]
+}

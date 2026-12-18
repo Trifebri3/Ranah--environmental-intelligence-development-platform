@@ -1,0 +1,12 @@
+# Actions to halt biodiversity loss generally benefit the climate
+
+**Jenis Publikasi**: Review (Peer-Reviewed / OpenAlex)  
+**Penulis**: Yunne‐Jai Shin, Guy Franklin Midgley, Emma R. M. Archer, Almut Arneth, David K. A. Barnes  
+**Tahun**: 2022 | **Sitasi**: 351  
+**Penerbit / Jurnal**: Global Change Biology  
+**Tautan / DOI**: https://doi.org/10.1111/gcb.16109  
+**Kata Kunci**: Biodiversity, Convention on Biological Diversity, Climate change, Environmental resource management, Measurement of biodiversity, Context (archaeology)
+
+## Abstrak & Ringkasan Ilmiah
+
+The two most urgent and interlinked environmental challenges humanity faces are climate change and biodiversity loss. We are entering a pivotal decade for both the international biodiversity and climate change agendas with the sharpening of ambitious strategies and targets by the Convention on Biological Diversity and the United Nations Framework Convention on Climate Change. Within their respective Conventions, the biodiversity and climate interlinked challenges have largely been addressed separately. There is evidence that conservation actions that halt, slow or reverse biodiversity loss can simultaneously slow anthropogenic mediated climate change significantly. This review highlights conservation actions which have the largest potential for mitigation of climate change. We note that conservation actions have mainly synergistic benefits and few antagonistic trade-offs with climate change mitigation. Specifically, we identify direct co-benefits in 14 out of the 21 action targets of the draft post-2020 global biodiversity framework of the Convention on Biological Diversity, notwithstanding the many indirect links that can also support both biodiversity conservation and climate change mitigation. These relationships are context and scale-dependent; therefore, we showcase examples of local biodiversity conservation actions that can be incentivized, guided and prioritized by global objectives and targets. The close interlinkages between biodiversity, climate change mitigation, other nature's contributions to people and good quality of life are seldom as integrated as they should be in management and policy. This review aims to re-emphasize the vital relationships between biodiversity conservation actions and climate change mitigation in a timely manner, in support to major Conferences of Parties that are about to negotiate strategic frameworks and international goals for the decades to come.

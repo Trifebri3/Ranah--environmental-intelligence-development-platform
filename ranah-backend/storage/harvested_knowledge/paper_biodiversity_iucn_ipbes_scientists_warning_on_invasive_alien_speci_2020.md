@@ -1,0 +1,12 @@
+# Scientists' warning on invasive alien species
+
+**Jenis Publikasi**: Review (Peer-Reviewed / OpenAlex)  
+**Penulis**: Petr Pyšek, Philip Eric Hulme, Daniel Simberloff, Sven Bacher, Tim M. Blackburn  
+**Tahun**: 2020 | **Sitasi**: 2761  
+**Penerbit / Jurnal**: Biological Reviews  
+**Tautan / DOI**: https://doi.org/10.1111/brv.12627  
+**Kata Kunci**: Alien, Alien species, Invasive species, Geography, Ecology, Biology
+
+## Abstrak & Ringkasan Ilmiah
+
+Biological invasions are a global consequence of an increasingly connected world and the rise in human population size. The numbers of invasive alien species - the subset of alien species that spread widely in areas where they are not native, affecting the environment or human livelihoods - are increasing. Synergies with other global changes are exacerbating current invasions and facilitating new ones, thereby escalating the extent and impacts of invaders. Invasions have complex and often immense long-term direct and indirect impacts. In many cases, such impacts become apparent or problematic only when invaders are well established and have large ranges. Invasive alien species break down biogeographic realms, affect native species richness and abundance, increase the risk of native species extinction, affect the genetic composition of native populations, change native animal behaviour, alter phylogenetic diversity across communities, and modify trophic networks. Many invasive alien species also change ecosystem functioning and the delivery of ecosystem services by altering nutrient and contaminant cycling, hydrology, habitat structure, and disturbance regimes. These biodiversity and ecosystem impacts are accelerating and will increase further in the future. Scientific evidence has identified policy strategies to reduce future invasions, but these strategies are often insufficiently implemented. For some nations, notably Australia and New Zealand, biosecurity has become a national priority. There have been long-term successes, such as eradication of rats and cats on increasingly large islands and biological control of weeds across continental areas. However, in many countries, invasions receive little attention. Improved international cooperation is crucial to reduce the impacts of invasive alien species on biodiversity, ecosystem services, and human livelihoods. Countries can strengthen their biosecurity regulations to implement and enforce more effective management strategies that should also address other global changes that interact with invasions.

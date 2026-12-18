@@ -1,0 +1,116 @@
+{
+  "passed": 7,
+  "total": 7,
+  "results": [
+    {
+      "category": "1. Basic Information Query",
+      "prompt": "Jelaskan potensi PLTS komunal dan akar masalah implementasinya di desa terpencil",
+      "passed": true,
+      "dl_intent": "basic_info",
+      "dl_intent_conf": 0.8839,
+      "dl_domain": "renewable_energy",
+      "provider": "local_dl_rag",
+      "tools_executed": [
+        "classify_environmental_intent",
+        "search_knowledge_base",
+        "build_systems_map"
+      ],
+      "citations_count": 4,
+      "visual_type": "systems_map",
+      "reply_preview": "### Peta Analisis Sistemik (PROBLEM_TREE) — Sistem Energi Surya & Kemandirian Listrik Desa  Saya telah menyusun peta hubungan sistem yang terdiri dari **6 faktor utama** dan **6 relasi kausal** di ruang kerja visual sebe"
+    },
+    {
+      "category": "2. Contextual Question",
+      "prompt": "Simulasikan skenario jika kita menambah PLTS 40 kW dan pengelolaan sampah 30% di desa pesisir",
+      "passed": true,
+      "dl_intent": "envision_scenario",
+      "dl_intent_conf": 0.9754,
+      "dl_domain": "renewable_energy",
+      "provider": "local_dl_rag",
+      "tools_executed": [
+        "classify_environmental_intent",
+        "search_knowledge_base",
+        "predict_environmental_risk",
+        "simulate_scenario_fcm"
+      ],
+      "citations_count": 4,
+      "visual_type": "scenario",
+      "reply_preview": "### Proyeksi Risiko & Simulasi Skenario Masa Depan  **1. Estimasi Dampak Intervensi (berbasis data simulasi):** - Kondisi Baseline: Skor Risiko **46.66** (Moderate) | Indeks Keberlanjutan **68.02** - Setelah Intervensi: "
+    },
+    {
+      "category": "3. Multi-turn Conversation",
+      "prompt": "Sekarang buatkan rancangan program dan Theory of Change dari masalah tersebut di Desa Bahari",
+      "passed": true,
+      "dl_intent": "design_program",
+      "dl_intent_conf": 0.9651,
+      "dl_domain": "general_methodology",
+      "provider": "local_dl_rag",
+      "tools_executed": [
+        "classify_environmental_intent",
+        "search_knowledge_base",
+        "design_program"
+      ],
+      "citations_count": 4,
+      "visual_type": "program",
+      "reply_preview": "### Program Ekonomi Sirkular & Pengelolaan Sampah Desa — Desa Bahari Jelaskan Persoalan P  **Tujuan Program**: Mencapai 70% pengelolaan sampah terpilah berbasis ekonomi sirkular melalui TPS 3R dan Bank Sampah di Desa Bah"
+    },
+    {
+      "category": "4. Ambiguous Question",
+      "prompt": "Tolong bantu saya",
+      "passed": true,
+      "dl_intent": "ambiguous",
+      "dl_intent_conf": 0.9564,
+      "dl_domain": "general_methodology",
+      "provider": "internal_clarifier",
+      "tools_executed": [
+        "classify_environmental_intent"
+      ],
+      "citations_count": 0,
+      "visual_type": null,
+      "reply_preview": "Saya siap membantu! Agar analisis RANAH AI lebih tepat sasaran, boleh saya minta sedikit klarifikasi berikut:  1. **Isu lingkungan atau pembangunan apa** yang sedang dihadapi? (misalnya: *Energi Surya Desa*, *Konservasi "
+    },
+    {
+      "category": "5. Out-of-Domain Question",
+      "prompt": "Bagaimana resep cara membuat nasi goreng spesial yang enak?",
+      "passed": true,
+      "dl_intent": "out_of_domain",
+      "dl_intent_conf": 0.9704,
+      "dl_domain": "none_out_of_domain",
+      "provider": "internal_guardrail",
+      "tools_executed": [
+        "classify_environmental_intent"
+      ],
+      "citations_count": 0,
+      "visual_type": null,
+      "reply_preview": "Mohon maaf, saya **tidak dapat menjawab** pertanyaan tersebut karena berada **di luar domain dan konteks isu lingkungan serta pembangunan berkelanjutan**.  Sebagai **RANAH AI**, saya hanya melayani diskusi dan analisis s"
+    },
+    {
+      "category": "6. Knowledge Limitation",
+      "prompt": "Berapa curah hujan aktual kemarin di Kecamatan Sukamaju tahun 2027?",
+      "passed": true,
+      "dl_intent": "analyze_data",
+      "dl_intent_conf": 0.9439,
+      "dl_domain": "climate_adaptation",
+      "provider": "internal_honesty_guard",
+      "tools_executed": [
+        "classify_environmental_intent",
+        "search_knowledge_base"
+      ],
+      "citations_count": 2,
+      "visual_type": null,
+      "reply_preview": "**Mohon Maaf — Keterbatasan Pengetahuan (Knowledge Limitation)**  Mohon maaf, saat ini saya belum dapat menjawab pertanyaan tersebut secara akurat karena saya tidak memiliki data lapangan aktual, informasi real-time, ata"
+    },
+    {
+      "category": "7. Live Document Learning (RAG Ingestion)",
+      "prompt": "Apa potensi energi dan konservasi di Desa Lereng Merapi?",
+      "passed": true,
+      "citations": [
+        "test_desa_merapi.txt",
+        "01_energi_surya_desa.md",
+        "01_energi_surya_desa.md",
+        "02_konservasi_das_air.md"
+      ],
+      "reply_preview": "### Ringkasan Berbasis Bukti — Knowledge Center RANAH  **Laporan Khusus Desa Lereng Merapi 2026** (*test_desa_merapi.txt*): # Laporan Khusus Desa Lereng Merapi 2026  Desa Lereng Merapi memiliki potensi mikrohidro 45 kW d"
+    }
+  ]
+}
