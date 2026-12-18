@@ -338,21 +338,22 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
+            className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold border whitespace-nowrap ${
               isQuotaOut
                 ? 'bg-[#B96D61]/15 text-[#8A4439] border-[#B96D61]/30'
                 : 'bg-white text-[#354F3D] border-[#E9E3D8]'
             }`}
             title="Batas percakapan gratis sebelum masuk akun Google"
           >
-            Sisa {quota.remaining}/{quota.limit} chat
+            <span className="hidden sm:inline">Sisa </span>
+            {quota.remaining}/{quota.limit} chat
           </span>
 
           <button
             onClick={() => setShowTermsModal(true)}
-            className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs text-[#4E5E53] hover:bg-white border border-transparent hover:border-[#E9E3D8] transition"
+            className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs text-[#4E5E53] hover:bg-white border border-transparent hover:border-[#E9E3D8] transition whitespace-nowrap"
           >
             <FileText className="w-3.5 h-3.5" />
             Syarat & Privasi
@@ -360,16 +361,17 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
 
           <button
             onClick={() => openLoginWithReason()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-[#E7EDE5]/70 border border-[#D8D3C8] text-[#223026] text-xs font-semibold shadow-sm transition"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-white hover:bg-[#E7EDE5]/70 border border-[#D8D3C8] text-[#223026] text-xs font-semibold shadow-sm transition whitespace-nowrap"
           >
             <GoogleIcon />
-            <span>Masuk dengan Google</span>
+            <span className="sm:hidden">Masuk</span>
+            <span className="hidden sm:inline">Masuk dengan Google</span>
           </button>
         </div>
       </header>
 
       {/* Main Centered Chat Area */}
-      <main className="flex-1 flex flex-col max-w-3xl w-full mx-auto px-4 pt-6 pb-28">
+      <main className="flex-1 flex flex-col max-w-3xl w-full mx-auto px-4 pt-6 pb-36">
         {messages.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center py-8 space-y-6">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7EDE5] text-[#354F3D] text-xs font-semibold">
@@ -541,11 +543,11 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
               </button>
             </div>
           ) : (
-            <div className="bg-white border border-[#DDD7CB] focus-within:border-[#354F3D] rounded-3xl p-2 shadow-sm flex items-center gap-2 transition">
+            <div className="bg-white border border-[#DDD7CB] focus-within:border-[#354F3D] rounded-3xl p-1.5 sm:p-2 shadow-sm flex items-center gap-1.5 sm:gap-2 transition w-full overflow-hidden">
               <button
                 onClick={() => openLoginWithReason('Unggah dokumen PDF/CSV dan analisis data wilayah tersedia setelah masuk dengan Google.')}
                 title="Unggah dokumen (Login Google)"
-                className="w-9 h-9 rounded-full flex items-center justify-center text-[#7A877D] hover:bg-[#F8F7F2] shrink-0"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#7A877D] hover:bg-[#F8F7F2] shrink-0"
               >
                 <Lock className="w-4 h-4" />
               </button>
@@ -558,13 +560,13 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
                     void executeSend(input);
                   }
                 }}
-                placeholder="Tanyakan isu lingkungan atau ceritakan kondisi wilayahmu..."
-                className="flex-1 bg-transparent text-sm text-[#223026] placeholder:text-[#8B978E] focus:outline-none py-1.5"
+                placeholder="Tanyakan isu lingkungan..."
+                className="flex-1 min-w-0 bg-transparent text-sm text-[#223026] placeholder:text-[#8B978E] focus:outline-none py-1.5"
               />
               <button
                 onClick={toggleMic}
                 title="Bicara dengan RANAH"
-                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 transition ${
                   listening ? 'bg-[#B96D61] text-white animate-pulse' : 'text-[#4E5E53] hover:bg-[#E7EDE5]'
                 }`}
               >
@@ -573,10 +575,10 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
               <button
                 onClick={() => void executeSend(input)}
                 disabled={sending || !input.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#354F3D] hover:bg-[#2a4031] disabled:opacity-45 text-white text-xs font-semibold transition shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-[#354F3D] hover:bg-[#2a4031] disabled:opacity-45 text-white text-xs font-semibold transition shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
-                Kirim
+                <span className="hidden sm:inline">Kirim</span>
               </button>
             </div>
           )}

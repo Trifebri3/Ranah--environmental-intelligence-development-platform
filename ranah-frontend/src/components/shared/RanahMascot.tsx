@@ -446,7 +446,7 @@ export function RanahMascot() {
     <>
       {/* Dock Kontrol Tunas — bisa dikecilkan jadi pill mungil atau dibuka penuh kapan saja */}
       {!dockExpanded ? (
-        <div className="fixed bottom-20 md:bottom-4 right-4 z-50 flex items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-full p-1 shadow-md text-xs">
+        <div className="fixed bottom-28 md:bottom-4 right-3 sm:right-4 z-50 flex items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-full p-1 shadow-md text-xs">
           <button
             onClick={toggleTunasVoiceChat}
             className={`w-7 h-7 rounded-full flex items-center justify-center transition ${
@@ -470,7 +470,7 @@ export function RanahMascot() {
           </button>
         </div>
       ) : (
-        <div className="fixed bottom-20 md:bottom-4 right-4 z-50 flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-2xl px-2.5 py-1.5 shadow-lg text-xs max-w-[calc(100vw-2rem)]">
+        <div className="fixed bottom-28 md:bottom-4 right-3 sm:right-4 z-50 flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-2xl px-2.5 py-1.5 shadow-lg text-xs max-w-[calc(100vw-1.5rem)]">
           <button
             onClick={toggleTunasVoiceChat}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition ${
