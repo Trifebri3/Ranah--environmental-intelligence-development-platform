@@ -322,12 +322,12 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
   return (
     <div className="min-h-screen bg-[#F8F7F2] text-[#223026] flex flex-col">
       {/* Top Bar ala ChatGPT Public */}
-      <header className="sticky top-0 z-30 bg-[#F8F7F2]/90 backdrop-blur border-b border-[#E9E3D8] px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <RanahLogo size={32} />
+      <header className="sticky top-0 z-30 bg-[#F8F7F2]/95 backdrop-blur border-b border-[#E9E3D8] px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
+          <RanahLogo size={28} />
           <div className="leading-tight">
-            <div className="flex items-center gap-2">
-              <span className="font-heading font-extrabold text-base text-[#223026]">RANAH</span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-heading font-extrabold text-sm sm:text-base text-[#223026]">RANAH</span>
               <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E7EDE5] text-[#354F3D] text-[11px] font-semibold">
                 Mode Publik
               </span>
@@ -340,7 +340,7 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span
-            className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold border whitespace-nowrap ${
+            className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold border whitespace-nowrap ${
               isQuotaOut
                 ? 'bg-[#B96D61]/15 text-[#8A4439] border-[#B96D61]/30'
                 : 'bg-white text-[#354F3D] border-[#E9E3D8]'
@@ -348,7 +348,8 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
             title="Batas percakapan gratis sebelum masuk akun Google"
           >
             <span className="hidden sm:inline">Sisa </span>
-            {quota.remaining}/{quota.limit} chat
+            {quota.remaining}/{quota.limit}
+            <span className="hidden sm:inline"> chat</span>
           </span>
 
           <button
@@ -371,7 +372,7 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
       </header>
 
       {/* Main Centered Chat Area */}
-      <main className="flex-1 flex flex-col max-w-3xl w-full mx-auto px-4 pt-6 pb-36">
+      <main className="flex-1 flex flex-col max-w-3xl w-full mx-auto px-4 pt-6 pb-40 md:pb-32">
         {messages.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center py-8 space-y-6">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7EDE5] text-[#354F3D] text-xs font-semibold">
@@ -543,7 +544,7 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
               </button>
             </div>
           ) : (
-            <div className="bg-white border border-[#DDD7CB] focus-within:border-[#354F3D] rounded-3xl p-1.5 sm:p-2 shadow-sm flex items-center gap-1.5 sm:gap-2 transition w-full overflow-hidden">
+            <div className="bg-white border border-[#DDD7CB] focus-within:border-[#354F3D] rounded-3xl p-1.5 sm:p-2 shadow-sm flex items-center gap-1.5 sm:gap-2 transition w-full">
               <button
                 onClick={() => openLoginWithReason('Unggah dokumen PDF/CSV dan analisis data wilayah tersedia setelah masuk dengan Google.')}
                 title="Unggah dokumen (Login Google)"
@@ -575,6 +576,7 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
               <button
                 onClick={() => void executeSend(input)}
                 disabled={sending || !input.trim()}
+                aria-label="Kirim pesan"
                 className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-[#354F3D] hover:bg-[#2a4031] disabled:opacity-45 text-white text-xs font-semibold transition shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />

@@ -416,7 +416,7 @@ export function RanahMascot() {
           triggerSpeak('Hai lagi! Tunas siap menemani!', 'happy');
         }}
         aria-label="Tampilkan maskot Tunas"
-        className="fixed bottom-20 md:bottom-5 right-5 z-50 px-3.5 py-2.5 rounded-full bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white border border-[#79947B] shadow-md flex items-center gap-1.5 text-xs font-semibold transition"
+        className="fixed bottom-32 md:bottom-5 right-3 md:right-5 z-40 px-3.5 py-2.5 rounded-full bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white border border-[#79947B] shadow-md flex items-center gap-1.5 text-xs font-semibold transition"
       >
         <Sparkles className="w-4 h-4" />
         Panggil Tunas
@@ -435,8 +435,8 @@ export function RanahMascot() {
       }
     : {
         position: 'fixed',
-        right: 26,
-        bottom: 78,
+        right: 18,
+        bottom: typeof window !== 'undefined' && window.innerWidth < 768 ? 184 : 78,
       };
 
   const charW = Math.round(78 * scale);
@@ -444,9 +444,9 @@ export function RanahMascot() {
 
   return (
     <>
-      {/* Dock Kontrol Tunas — bisa dikecilkan jadi pill mungil atau dibuka penuh kapan saja */}
+      {/* Dock Kontrol Tunas — aman di atas composer saat di HP, pojok kanan bawah saat di desktop */}
       {!dockExpanded ? (
-        <div className="fixed bottom-28 md:bottom-4 right-3 sm:right-4 z-50 flex items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-full p-1 shadow-md text-xs">
+        <div className="fixed bottom-32 md:bottom-4 right-3 md:right-4 z-40 flex items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-full p-1 shadow-md text-xs">
           <button
             onClick={toggleTunasVoiceChat}
             className={`w-7 h-7 rounded-full flex items-center justify-center transition ${
@@ -470,7 +470,7 @@ export function RanahMascot() {
           </button>
         </div>
       ) : (
-        <div className="fixed bottom-28 md:bottom-4 right-3 sm:right-4 z-50 flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-2xl px-2.5 py-1.5 shadow-lg text-xs max-w-[calc(100vw-1.5rem)]">
+        <div className="fixed bottom-32 md:bottom-4 right-3 md:right-4 z-40 flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-2xl px-2.5 py-1.5 shadow-lg text-xs max-w-[calc(100vw-1.5rem)]">
           <button
             onClick={toggleTunasVoiceChat}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition ${
@@ -604,7 +604,7 @@ export function RanahMascot() {
 
       {/* Expression Picker & Quick Direct Chat with Tunas Popover */}
       {showMenu && (
-        <div className="fixed bottom-32 md:bottom-16 right-4 z-50 bg-white border border-[#E9E3D8] rounded-2xl shadow-lg p-3 space-y-2.5 w-[285px]">
+        <div className="fixed bottom-44 md:bottom-16 right-3 md:right-4 z-50 bg-white border border-[#E9E3D8] rounded-2xl shadow-lg p-3 space-y-2.5 w-[285px]">
           <div className="text-[11px] font-bold text-[#354F3D]">Ngobrol Langsung dengan Tunas</div>
           <div className="flex gap-1.5">
             <input
