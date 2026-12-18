@@ -29,6 +29,8 @@ import {
   ArrowRight,
   Sparkles,
   Lock,
+  Pencil,
+  Check,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { ChatMessage, ConversationItem, VisualPayload } from '../../types/ranah';
@@ -77,6 +79,7 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
 
   const [listening, setListening] = useState(false);
   const [savingProject, setSavingProject] = useState(false);
+  const [editingSolution, setEditingSolution] = useState(false);
   const [autoSpeakReply, setAutoSpeakReply] = useState(false);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const listenRef = useRef<ListeningSession | null>(null);
@@ -918,15 +921,31 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                   </h2>
                 </div>
                 {hasDiscovery && hasProblem && hasFuture && (
-                  <button
-                    onClick={() =>
-                      handleSend('Rancang Theory of Change, KPI monitoring, dan strategi keberlanjutan untuk diskusi ini', undefined, 'solution')
-                    }
-                    disabled={loading}
-                    className="px-4 py-2 rounded-xl bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white text-xs font-semibold transition"
-                  >
-                    {loading ? 'Menyusun...' : 'Buat / Perbarui Rancangan Program'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {hasSolution && (
+                      <button
+                        onClick={() => setEditingSolution((e) => !e)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${
+                          editingSolution
+                            ? 'bg-[#354F3D] text-white border-[#354F3D]'
+                            : 'bg-white hover:bg-[#F8F7F2] text-[#223026] border-[#E9E3D8]'
+                        }`}
+                      >
+                        {editingSolution ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                        {editingSolution ? 'Selesai Edit' : 'Edit Rancangan'}
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        setEditingSolution(false);
+                        handleSend('Rancang Theory of Change, KPI monitoring, dan strategi keberlanjutan secara rinci sesuai topik diskusi kita', undefined, 'solution');
+                      }}
+                      disabled={loading}
+                      className="px-4 py-2 rounded-xl bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white text-xs font-semibold transition"
+                    >
+                      {loading ? 'Menyusun...' : 'Buat / Perbarui Rancangan'}
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -967,48 +986,246 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-2xl bg-[#E7EDE5] border border-[#79947B]/30 space-y-1">
-                    <div className="font-heading font-bold text-base text-[#354F3D]">
-                      {stageArtifacts.solutionProgram.title}
+                  <div className="p-4 rounded-2xl bg-[#E7EDE5] border border-[#79947B]/30 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/80 text-[#354F3D]">
+                        Rekomendasi Dinamis RANAH · Dapat Diedit
+                      </span>
+                      {editingSolution && (
+                        <span className="text-[11px] font-semibold text-[#354F3D]">Mode Edit Aktif</span>
+                      )}
                     </div>
-                    <div className="text-xs sm:text-sm text-[#223026] leading-relaxed">
-                      {stageArtifacts.solutionProgram.goal}
-                    </div>
+                    {editingSolution ? (
+                      <div className="space-y-2">
+                        <input
+                          value={stageArtifacts.solutionProgram.title || ''}
+                          onChange={(e) =>
+                            setStageArtifacts((prev) => ({
+                              ...prev,
+                              solutionProgram: { ...prev.solutionProgram, title: e.target.value },
+                            }))
+                          }
+                          className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#79947B]/50 font-heading font-bold text-sm text-[#354F3D]"
+                          placeholder="Judul program..."
+                        />
+                        <textarea
+                          rows={2}
+                          value={stageArtifacts.solutionProgram.goal || ''}
+                          onChange={(e) =>
+                            setStageArtifacts((prev) => ({
+                              ...prev,
+                              solutionProgram: { ...prev.solutionProgram, goal: e.target.value },
+                            }))
+                          }
+                          className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#79947B]/50 text-xs sm:text-sm text-[#223026]"
+                          placeholder="Tujuan utama program..."
+                        />
+                      </div>
+                    ) : (
+                      <>
+                        <div className="font-heading font-bold text-base text-[#354F3D]">
+                          {stageArtifacts.solutionProgram.title}
+                        </div>
+                        <div className="text-xs sm:text-sm text-[#223026] leading-relaxed">
+                          {stageArtifacts.solutionProgram.goal}
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-2.5 text-xs">
-                    {(['inputs', 'activities', 'outputs', 'outcomes', 'impact'] as const).map((st) => (
-                      <div key={st} className="p-3.5 rounded-2xl bg-[#F8F7F2] border border-[#E9E3D8] space-y-1.5">
-                        <div className="text-[11px] font-bold uppercase text-[#354F3D]">{st}</div>
-                        <ul className="list-disc pl-4 space-y-1 text-[#223026]">
-                          {(stageArtifacts.solutionProgram.theory_of_change?.[st] || []).map((it: string, i: number) => (
-                            <li key={i}>{it}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+                    {(['inputs', 'activities', 'outputs', 'outcomes', 'impact'] as const).map((st) => {
+                      const items: string[] = stageArtifacts.solutionProgram.theory_of_change?.[st] || [];
+                      const updateStageItems = (nextItems: string[]) =>
+                        setStageArtifacts((prev) => ({
+                          ...prev,
+                          solutionProgram: {
+                            ...prev.solutionProgram,
+                            theory_of_change: {
+                              ...(prev.solutionProgram?.theory_of_change || {}),
+                              [st]: nextItems,
+                            },
+                          },
+                        }));
+                      return (
+                        <div key={st} className="p-3.5 rounded-2xl bg-[#F8F7F2] border border-[#E9E3D8] space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="text-[11px] font-bold uppercase text-[#354F3D]">{st}</div>
+                            {editingSolution && (
+                              <button
+                                onClick={() => updateStageItems([...items, 'Poin baru...'])}
+                                className="text-[10px] px-1.5 py-0.5 rounded bg-[#E7EDE5] text-[#354F3D] font-semibold"
+                              >
+                                + Tambah
+                              </button>
+                            )}
+                          </div>
+                          {editingSolution ? (
+                            <div className="space-y-1.5">
+                              {items.map((it: string, i: number) => (
+                                <div key={i} className="flex items-start gap-1">
+                                  <textarea
+                                    rows={2}
+                                    value={it}
+                                    onChange={(e) => {
+                                      const copy = [...items];
+                                      copy[i] = e.target.value;
+                                      updateStageItems(copy);
+                                    }}
+                                    className="flex-1 px-2 py-1 rounded-lg bg-white border border-[#DDD7CB] text-[11px] text-[#223026]"
+                                  />
+                                  <button
+                                    onClick={() => updateStageItems(items.filter((_, idx) => idx !== i))}
+                                    className="p-1 text-[#B96D61] hover:bg-[#B96D61]/10 rounded"
+                                    title="Hapus poin"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <ul className="list-disc pl-4 space-y-1 text-[#223026]">
+                              {items.map((it: string, i: number) => (
+                                <li key={i}>{it}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
 
-                  <div className="border border-[#E9E3D8] rounded-2xl p-4 space-y-2 text-xs">
-                    <div className="font-bold text-[#223026]">KPI Monitoring (Output → Outcome → Impact)</div>
+                  {stageArtifacts.solutionProgram.exit_strategy && (
+                    <div className="p-3.5 rounded-2xl bg-[#FCFBF8] border border-[#E9E3D8] text-xs space-y-1">
+                      <div className="font-bold text-[#354F3D]">Strategi Keberlanjutan (Exit Strategy)</div>
+                      {editingSolution ? (
+                        <textarea
+                          rows={2}
+                          value={stageArtifacts.solutionProgram.exit_strategy}
+                          onChange={(e) =>
+                            setStageArtifacts((prev) => ({
+                              ...prev,
+                              solutionProgram: { ...prev.solutionProgram, exit_strategy: e.target.value },
+                            }))
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-white border border-[#DDD7CB] text-xs text-[#223026]"
+                        />
+                      ) : (
+                        <p className="text-[#4E5E53] leading-relaxed">{stageArtifacts.solutionProgram.exit_strategy}</p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="border border-[#E9E3D8] rounded-2xl p-4 space-y-2 text-xs overflow-x-auto">
+                    <div className="flex items-center justify-between">
+                      <div className="font-bold text-[#223026]">KPI Monitoring (Output → Outcome → Impact)</div>
+                      {editingSolution && (
+                        <button
+                          onClick={() =>
+                            setStageArtifacts((prev) => ({
+                              ...prev,
+                              solutionProgram: {
+                                ...prev.solutionProgram,
+                                kpis: [
+                                  ...(prev.solutionProgram?.kpis || []),
+                                  { level: 'Output', indicator: 'Indikator baru', baseline: '0', target: '100%' },
+                                ],
+                              },
+                            }))
+                          }
+                          className="text-[11px] px-2.5 py-1 rounded-lg bg-[#E7EDE5] text-[#354F3D] font-semibold"
+                        >
+                          + Tambah KPI
+                        </button>
+                      )}
+                    </div>
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-[#E9E3D8] text-[#4E5E53]">
-                          <th className="py-1.5">Level</th>
-                          <th className="py-1.5">Indikator</th>
-                          <th className="py-1.5">Baseline</th>
+                          <th className="py-1.5 pr-2">Level</th>
+                          <th className="py-1.5 pr-2">Indikator</th>
+                          <th className="py-1.5 pr-2">Baseline</th>
                           <th className="py-1.5">Target</th>
+                          {editingSolution && <th className="py-1.5 w-8" />}
                         </tr>
                       </thead>
                       <tbody>
-                        {(stageArtifacts.solutionProgram.kpis || []).map((k: any, i: number) => (
-                          <tr key={i} className="border-b border-[#F1ECE2]">
-                            <td className="py-2 font-semibold text-[#354F3D]">{k.level}</td>
-                            <td className="py-2">{k.indicator}</td>
-                            <td className="py-2 text-[#4E5E53]">{k.baseline}</td>
-                            <td className="py-2 font-medium">{k.target}</td>
-                          </tr>
-                        ))}
+                        {(stageArtifacts.solutionProgram.kpis || []).map((k: any, i: number) => {
+                          const updateKpi = (field: string, val: string) =>
+                            setStageArtifacts((prev) => {
+                              const nextKpis = [...(prev.solutionProgram?.kpis || [])];
+                              nextKpis[i] = { ...nextKpis[i], [field]: val };
+                              return { ...prev, solutionProgram: { ...prev.solutionProgram, kpis: nextKpis } };
+                            });
+                          return (
+                            <tr key={i} className="border-b border-[#F1ECE2]">
+                              <td className="py-2 pr-2 font-semibold text-[#354F3D]">
+                                {editingSolution ? (
+                                  <input
+                                    value={k.level || ''}
+                                    onChange={(e) => updateKpi('level', e.target.value)}
+                                    className="w-20 px-1.5 py-1 rounded bg-[#F8F7F2] border border-[#DDD7CB] text-xs"
+                                  />
+                                ) : (
+                                  k.level
+                                )}
+                              </td>
+                              <td className="py-2 pr-2">
+                                {editingSolution ? (
+                                  <input
+                                    value={k.indicator || ''}
+                                    onChange={(e) => updateKpi('indicator', e.target.value)}
+                                    className="w-full px-1.5 py-1 rounded bg-[#F8F7F2] border border-[#DDD7CB] text-xs"
+                                  />
+                                ) : (
+                                  k.indicator
+                                )}
+                              </td>
+                              <td className="py-2 pr-2 text-[#4E5E53]">
+                                {editingSolution ? (
+                                  <input
+                                    value={k.baseline || ''}
+                                    onChange={(e) => updateKpi('baseline', e.target.value)}
+                                    className="w-24 px-1.5 py-1 rounded bg-[#F8F7F2] border border-[#DDD7CB] text-xs"
+                                  />
+                                ) : (
+                                  k.baseline
+                                )}
+                              </td>
+                              <td className="py-2 font-medium">
+                                {editingSolution ? (
+                                  <input
+                                    value={k.target || ''}
+                                    onChange={(e) => updateKpi('target', e.target.value)}
+                                    className="w-24 px-1.5 py-1 rounded bg-[#F8F7F2] border border-[#DDD7CB] text-xs"
+                                  />
+                                ) : (
+                                  k.target
+                                )}
+                              </td>
+                              {editingSolution && (
+                                <td className="py-2 text-right">
+                                  <button
+                                    onClick={() =>
+                                      setStageArtifacts((prev) => ({
+                                        ...prev,
+                                        solutionProgram: {
+                                          ...prev.solutionProgram,
+                                          kpis: (prev.solutionProgram?.kpis || []).filter((_: any, idx: number) => idx !== i),
+                                        },
+                                      }))
+                                    }
+                                    className="p-1 text-[#B96D61] hover:bg-[#B96D61]/10 rounded"
+                                    title="Hapus KPI"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
