@@ -28,3 +28,5 @@ ranah-backend/storage/uploads/*
 Thumbs.db
 .vscode/
 .idea/
+~$*
+*.tsbuildinfo
