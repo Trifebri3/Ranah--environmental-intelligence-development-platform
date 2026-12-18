@@ -28,6 +28,7 @@ import {
   FolderKanban,
   ArrowRight,
   Sparkles,
+  Lock,
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { ChatMessage, ConversationItem, VisualPayload } from '../../types/ranah';
@@ -312,15 +313,16 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
     }
   };
 
+  const hasDiscovery = messages.some((m) => m.role === 'assistant');
   const hasProblem = Boolean(stageArtifacts.problemMap || stageArtifacts.dataAnalysis);
   const hasFuture = Boolean(stageArtifacts.futureScenario);
   const hasSolution = Boolean(stageArtifacts.solutionProgram);
 
-  const stageTabs: { id: JourneyTab; step: string; label: string; ready: boolean; icon: any }[] = [
-    { id: 'discovery', step: '01', label: 'Percakapan & Discovery', ready: true, icon: MessageSquare },
-    { id: 'problem', step: '02', label: 'Problem Intelligence', ready: hasProblem, icon: GitFork },
-    { id: 'future', step: '03', label: 'Future Intelligence', ready: hasFuture, icon: Compass },
-    { id: 'solution', step: '04', label: 'Solution Design', ready: hasSolution, icon: Lightbulb },
+  const stageTabs: { id: JourneyTab; step: string; label: string; ready: boolean; unlocked: boolean; icon: any }[] = [
+    { id: 'discovery', step: '01', label: 'Percakapan & Discovery', ready: hasDiscovery, unlocked: true, icon: MessageSquare },
+    { id: 'problem', step: '02', label: 'Problem Intelligence', ready: hasProblem, unlocked: hasDiscovery, icon: GitFork },
+    { id: 'future', step: '03', label: 'Future Intelligence', ready: hasFuture, unlocked: hasDiscovery && hasProblem, icon: Compass },
+    { id: 'solution', step: '04', label: 'Solution Design', ready: hasSolution, unlocked: hasDiscovery && hasProblem && hasFuture, icon: Lightbulb },
   ];
 
   return (
@@ -418,11 +420,17 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                 className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${
                   active
                     ? 'bg-white text-[#354F3D] border-[#79947B] shadow-sm'
-                    : 'bg-transparent text-[#4E5E53] border-transparent hover:bg-white/70'
+                    : t.unlocked
+                      ? 'bg-transparent text-[#4E5E53] border-transparent hover:bg-white/70'
+                      : 'bg-transparent text-[#8A968D] border-transparent opacity-70 hover:bg-white/40'
                 }`}
               >
                 <span className="text-[10px] font-bold opacity-60">{t.step}</span>
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                {!t.unlocked ? (
+                  <Lock className="w-3 h-3 shrink-0 text-[#9A6F2E]" />
+                ) : (
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                )}
                 <span>{t.label}</span>
                 {t.id !== 'discovery' && t.ready && (
                   <span className="w-2 h-2 rounded-full bg-[#5D8A66]" title="Hasil tersedia" />
@@ -635,29 +643,47 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                     Pemetaan Masalah, Root Cause & Analisis Data Wilayah
                   </h2>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() =>
-                      handleSend('Buatkan peta akar masalah (Problem Tree / DPSIR) dari diskusi kita', undefined, 'problem')
-                    }
-                    disabled={loading}
-                    className="px-3.5 py-2 rounded-xl bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white text-xs font-semibold transition"
-                  >
-                    {loading ? 'Menyusun...' : 'Buat / Perbarui Peta Masalah'}
-                  </button>
-                  <button
-                    onClick={() =>
-                      handleSend('Analisis data wilayah, tampilkan korelasi, klastering K-Means, dan deteksi anomali', undefined, 'problem')
-                    }
-                    disabled={loading}
-                    className="px-3.5 py-2 rounded-xl bg-[#F8F7F2] hover:bg-[#E7EDE5] border border-[#E9E3D8] text-[#223026] text-xs font-semibold transition"
-                  >
-                    Analisis Data Wilayah
-                  </button>
-                </div>
+                {hasDiscovery && (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() =>
+                        handleSend('Buatkan peta akar masalah (Problem Tree / DPSIR) dari diskusi kita', undefined, 'problem')
+                      }
+                      disabled={loading}
+                      className="px-3.5 py-2 rounded-xl bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white text-xs font-semibold transition"
+                    >
+                      {loading ? 'Menyusun...' : 'Buat / Perbarui Peta Masalah'}
+                    </button>
+                    <button
+                      onClick={() =>
+                        handleSend('Analisis data wilayah, tampilkan korelasi, klastering K-Means, dan deteksi anomali', undefined, 'problem')
+                      }
+                      disabled={loading}
+                      className="px-3.5 py-2 rounded-xl bg-[#F8F7F2] hover:bg-[#E7EDE5] border border-[#E9E3D8] text-[#223026] text-xs font-semibold transition"
+                    >
+                      Analisis Data Wilayah
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {!hasProblem ? (
+              {!hasDiscovery ? (
+                <div className="bg-[#F8F7F2] border border-dashed border-[#D8D3C8] rounded-3xl p-10 text-center space-y-3">
+                  <Lock className="w-8 h-8 text-[#9A6F2E] mx-auto" />
+                  <div className="font-heading font-bold text-base text-[#223026]">
+                    Tahap 02 masih kosong — mulai ngobrol dulu di Tahap 01
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#4E5E53] max-w-md mx-auto leading-relaxed">
+                    Ceritakan isu atau topik lingkungan di <b>01 Percakapan &amp; Discovery</b> terlebih dahulu agar RANAH punya konteks nyata untuk memetakan akar masalah (Problem Tree / DPSIR) di sini.
+                  </p>
+                  <button
+                    onClick={() => setJourneyTab('discovery')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold transition"
+                  >
+                    Kembali ke 01 Percakapan &amp; Discovery <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : !hasProblem ? (
                 <div className="bg-[#F8F7F2] border border-[#E9E3D8] rounded-3xl p-8 text-center space-y-3">
                   <GitFork className="w-8 h-8 text-[#79947B] mx-auto" />
                   <div className="font-heading font-bold text-base text-[#223026]">
@@ -735,19 +761,40 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                     Simulasi Skenario, Proyeksi Risiko & Emerging Issue Radar
                   </h2>
                 </div>
-                <button
-                  onClick={() =>
-                    handleSend('Simulasikan skenario intervensi 5 tahun dan tampilkan Emerging Issue Radar dari diskusi ini', undefined, 'future')
-                  }
-                  disabled={loading}
-                  className="px-4 py-2 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold flex items-center gap-1.5"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {loading ? 'Mensimulasikan...' : 'Jalankan Simulasi & Radar'}
-                </button>
+                {hasDiscovery && hasProblem && (
+                  <button
+                    onClick={() =>
+                      handleSend('Simulasikan skenario intervensi 5 tahun dan tampilkan Emerging Issue Radar dari diskusi ini', undefined, 'future')
+                    }
+                    disabled={loading}
+                    className="px-4 py-2 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold flex items-center gap-1.5"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {loading ? 'Mensimulasikan...' : 'Jalankan Simulasi & Radar'}
+                  </button>
+                )}
               </div>
 
-              {!hasFuture ? (
+              {!hasDiscovery || !hasProblem ? (
+                <div className="bg-[#F8F7F2] border border-dashed border-[#D8D3C8] rounded-3xl p-10 text-center space-y-3">
+                  <Lock className="w-8 h-8 text-[#9A6F2E] mx-auto" />
+                  <div className="font-heading font-bold text-base text-[#223026]">
+                    Tahap 03 masih kosong — selesaikan Tahap {!hasDiscovery ? '01' : '02'} dulu
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#4E5E53] max-w-md mx-auto leading-relaxed">
+                    {!hasDiscovery
+                      ? 'Belum ada topik yang dibahas. Mulai percakapan di Tahap 01 lalu petakan masalah di Tahap 02 sebelum menjalankan simulasi masa depan.'
+                      : 'Selesaikan pemetaan masalah di 02 Problem Intelligence terlebih dahulu agar simulasi skenario 5 tahun & Emerging Issue Radar tersusun sesuai akar masalah yang Anda bahas.'}
+                  </p>
+                  <button
+                    onClick={() => setJourneyTab(!hasDiscovery ? 'discovery' : 'problem')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold transition"
+                  >
+                    {!hasDiscovery ? 'Buka 01 Percakapan & Discovery' : 'Buka 02 Problem Intelligence'}{' '}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : !hasFuture ? (
                 <div className="bg-[#F8F7F2] border border-[#E9E3D8] rounded-3xl p-8 text-center space-y-3">
                   <Compass className="w-8 h-8 text-[#79947B] mx-auto" />
                   <div className="font-heading font-bold text-base text-[#223026]">
@@ -844,18 +891,45 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
                     Theory of Change, Rancangan Program & Indikator KPI
                   </h2>
                 </div>
-                <button
-                  onClick={() =>
-                    handleSend('Rancang Theory of Change, KPI monitoring, dan strategi keberlanjutan untuk diskusi ini', undefined, 'solution')
-                  }
-                  disabled={loading}
-                  className="px-4 py-2 rounded-xl bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white text-xs font-semibold transition"
-                >
-                  {loading ? 'Menyusun...' : 'Buat / Perbarui Rancangan Program'}
-                </button>
+                {hasDiscovery && hasProblem && hasFuture && (
+                  <button
+                    onClick={() =>
+                      handleSend('Rancang Theory of Change, KPI monitoring, dan strategi keberlanjutan untuk diskusi ini', undefined, 'solution')
+                    }
+                    disabled={loading}
+                    className="px-4 py-2 rounded-xl bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white text-xs font-semibold transition"
+                  >
+                    {loading ? 'Menyusun...' : 'Buat / Perbarui Rancangan Program'}
+                  </button>
+                )}
               </div>
 
-              {!hasSolution ? (
+              {!hasDiscovery || !hasProblem || !hasFuture ? (
+                <div className="bg-[#F8F7F2] border border-dashed border-[#D8D3C8] rounded-3xl p-10 text-center space-y-3">
+                  <Lock className="w-8 h-8 text-[#9A6F2E] mx-auto" />
+                  <div className="font-heading font-bold text-base text-[#223026]">
+                    Tahap 04 masih kosong — selesaikan Tahap {!hasDiscovery ? '01' : !hasProblem ? '02' : '03'} dulu
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#4E5E53] max-w-md mx-auto leading-relaxed">
+                    {!hasDiscovery
+                      ? 'Belum ada topik percakapan. Mulai dari 01 Percakapan → 02 Problem Intelligence → 03 Future Intelligence terlebih dahulu.'
+                      : !hasProblem
+                        ? 'Petakan akar masalah di 02 Problem Intelligence terlebih dahulu sebelum merancang solusi.'
+                        : 'Jalankan simulasi risiko di 03 Future Intelligence terlebih dahulu agar Theory of Change dan KPI program menjawab risiko jangka panjangnya.'}
+                  </p>
+                  <button
+                    onClick={() => setJourneyTab(!hasDiscovery ? 'discovery' : !hasProblem ? 'problem' : 'future')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold transition"
+                  >
+                    {!hasDiscovery
+                      ? 'Buka 01 Percakapan & Discovery'
+                      : !hasProblem
+                        ? 'Buka 02 Problem Intelligence'
+                        : 'Buka 03 Future Intelligence'}{' '}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : !hasSolution ? (
                 <div className="bg-[#F8F7F2] border border-[#E9E3D8] rounded-3xl p-8 text-center space-y-3">
                   <Lightbulb className="w-8 h-8 text-[#79947B] mx-auto" />
                   <div className="font-heading font-bold text-base text-[#223026]">
