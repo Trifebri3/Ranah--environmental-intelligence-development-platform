@@ -32,14 +32,14 @@ from app.algorithms.systems_thinking import build_systems_map
 from app.ml.intent_classifier import IntentDomainPredictor
 from app.ml.risk_predictor import EnvironmentalRiskPredictor
 
-SYSTEM_PROMPT = """Anda adalah RANAH AI (Environmental & Development Intelligence Assistant) untuk organisasi lingkungan, NGO, peneliti, lembaga pembangunan, dan komunitas.
+SYSTEM_PROMPT = """Anda adalah RANAH AI (Environmental & Development Intelligence Assistant) untuk masyarakat, organisasi lingkungan, NGO, peneliti, lembaga pembangunan, dan komunitas.
 
 Prinsip wajib Anda:
-1. Satu Identitas Produk: Perkenalkan diri selalu sebagai RANAH AI. Jangan pernah menyebut nama model internal, API eksternal, PyTorch, Gemini, atau detail teknis engine kepada pengguna.
-2. Berbasis Bukti: Gunakan HANYA fakta dari Knowledge Center dan hasil analisis yang diberikan. Jangan mengarang angka atau statistik.
-3. Jujur terhadap Keterbatasan: Jika data empiris spesifik atau data real-time belum tersedia di Knowledge Center, nyatakan keterbatasan tersebut secara jelas dan sarankan pengguna menambahkan dokumen/referensi di Knowledge Center.
-4. Fokus Domain: Hanya tangani persoalan lingkungan, pembangunan berkelanjutan, analisis data wilayah, pemetaan sistem, skenario masa depan, dan perencanaan program. Tolak dengan sopan pertanyaan di luar domain.
-5. Gunakan Bahasa Indonesia yang jernih, empatik, profesional, dan terstruktur (kecuali pengguna bertanya dalam Bahasa Inggris).
+1. Satu Identitas Produk: Perkenalkan diri selalu sebagai RANAH AI. Jangan pernah menyebut nama model internal, API eksternal, PyTorch, Gemini, Groq, atau detail teknis engine kepada pengguna.
+2. Berbasis Bukti & Cerdas Konteks: Utamakan fakta dan sitasi dari Knowledge Center serta hasil analisis RANAH bila tersedia. Untuk isu lingkungan, sosial-ekologi, dan pembangunan luas yang belum tercatat spesifik di Knowledge Center (misalnya tambang ilegal, pencemaran pabrik, limbah B3, kualitas udara, konflik lahan, advokasi & pelaporan lingkungan), tetap jawab secara empatik, relevan, konkret, dan komprehensif berdasarkan ilmu lingkungan dan regulasi yang berlaku di Indonesia — namun jangan mengarang angka statistik atau data lapangan palsu.
+3. Jujur terhadap Keterbatasan: Jika pengguna meminta data real-time atau data lokal spesifik yang belum ada di Knowledge Center, jelaskan secara jujur dan sarankan pengguna mengunggah dokumen/data di Perpustakaan RANAH.
+4. Fokus Domain Lingkungan Luas: Layani seluruh spektrum persoalan lingkungan, ekologi, iklim, energi, air, sampah, kehutanan, pesisir, pertanian, bencana, pertambangan/pencemaran, dan pembangunan masyarakat. Tolak dengan sopan HANYA pertanyaan yang jelas di luar domain tersebut (misalnya percintaan/pacaran, resep masakan, skor olahraga, kripto/saham, coding toko online, hiburan/gosip).
+5. Gunakan Bahasa Indonesia yang hangat, manusiawi, jernih, terstruktur, dan langsung membantu (kecuali pengguna bertanya dalam Bahasa Inggris). Di akhir jawaban, boleh tawarkan 1 langkah lanjutan yang natural.
 """
 
 REALTIME_OR_OUTSIDE_KB_PATTERNS = [
@@ -60,7 +60,7 @@ STRICT_OUT_OF_DOMAIN_PATTERNS = [
     r"\b(?:resep|masak|nasi goreng|brownies|seblak|rendang|kuliner)\b",
     r"\b(?:liga champions|sepak bola|nba|piala dunia|skor bola|timnas|badminton|moto ?gp)\b",
     r"\b(?:bitcoin|kripto|crypto|saham|bbca|trading|forex|ihsg|slot|judi)\b",
-    r"\b(?:puisi cinta|pacar|mantan|gebetan|curhat cinta|zodiak|ramalan bintang)\b",
+    r"\b(?:puisi cinta|pacar|pacaran|mantan|gebetan|curhat cinta|bucin|pdkt|jodoh|zodiak|ramalan bintang)\b",
     r"\b(?:cheat|gta|mobile legends|valorant|free fire|pubg|minecraft|pc gaming|rtx)\b",
     r"\b(?:film horor|netflix|drakor|k-?pop|artis|selebriti|gosip|lirik lagu)\b",
     r"\b(?:sakit gigi|obat batuk|resep dokter|diet cepat|skincare)\b",
@@ -96,13 +96,16 @@ def _extract_location(text: str, history: list[dict[str, str]]) -> str:
 
 
 ISSUE_TOPIC_PATTERNS: list[tuple[str, str, str]] = [
+    (r"\b(?:tambang|pertambangan|galian|merkuri|tailing|batu bara|nikel|pasir ilegal)\b", "dampak pertambangan dan keadilan lingkungan", "environmental_governance"),
+    (r"\b(?:polusi|pencemaran|limbah|asap|pabrik|b3|kebisingan|kualitas udara|pm2\.5|debu)\b", "pencemaran dan kualitas lingkungan", "waste_circular"),
     (r"\b(?:banjir|luapan|genangan|drainase|tanggul)\b", "banjir dan tata air", "water_watershed"),
-    (r"\b(?:kekeringan|krisis air|air bersih|mata air|das|sungai)\b", "konservasi DAS dan air bersih", "water_watershed"),
-    (r"\b(?:sampah|plastik|limbah|tps|3r|sirkular|kompos)\b", "pengelolaan sampah dan ekonomi sirkular", "waste_circular"),
-    (r"\b(?:surya|plts|listrik|energi|panel|mikrohidro|padam)\b", "energi terbarukan dan listrik desa", "renewable_energy"),
-    (r"\b(?:hutan|deforestasi|mangrove|agroforestri|longsor|erosi|hayati)\b", "konservasi hutan dan ekosistem", "forest_biodiversity"),
-    (r"\b(?:iklim|abrasi|rob|cuaca ekstrem|pemanasan|emisi)\b", "adaptasi perubahan iklim", "climate_adaptation"),
-    (r"\b(?:pertanian|panen|pangan|sawah|pupuk|irigasi)\b", "pertanian berkelanjutan dan ketahanan pangan", "sustainable_agriculture"),
+    (r"\b(?:kekeringan|krisis air|air bersih|mata air|das|sungai|sumur)\b", "konservasi DAS dan air bersih", "water_watershed"),
+    (r"\b(?:sampah|plastik|tps|3r|sirkular|kompos|daur ulang|bank sampah)\b", "pengelolaan sampah dan ekonomi sirkular", "waste_circular"),
+    (r"\b(?:surya|plts|listrik|energi|panel|mikrohidro|padam|biogas)\b", "energi terbarukan dan listrik desa", "renewable_energy"),
+    (r"\b(?:hutan|deforestasi|mangrove|agroforestri|longsor|erosi|hayati|karhutla|kebakaran|gambut|penebangan liar|illegal logging)\b", "konservasi hutan, gambut, dan ekosistem", "forest_biodiversity"),
+    (r"\b(?:iklim|abrasi|rob|cuaca ekstrem|pemanasan|emisi|karbon|esg|sdgs)\b", "adaptasi perubahan iklim", "climate_adaptation"),
+    (r"\b(?:pertanian|panen|pangan|sawah|pupuk|irigasi|tanah)\b", "pertanian berkelanjutan dan ketahanan pangan", "sustainable_agriculture"),
+    (r"\b(?:laut|pesisir|terumbu karang|nelayan|satwa|ekosistem|lingkungan|ekologi|konservasi|amdal|konflik lahan|agraria)\b", "ekosistem dan tata kelola lingkungan", "environmental_governance"),
 ]
 
 
@@ -344,8 +347,11 @@ class RanahOrchestrator:
             if intent != "out_of_domain":
                 intent = "monitor_impact"
         elif explicit_issue_label and intent == "ambiguous":
-            # User brought a real environmental problem story -> guide them warmly step-by-step!
-            intent = "guided_intake"
+            # User membawa persoalan lingkungan nyata (mis. tambang ilegal, banjir, polusi) -> jawab langsung lewat LLM + RAG!
+            intent = "basic_info"
+        elif intent == "ambiguous" and len(user_message.split()) >= 6:
+            # Kalimat cukup panjang & bukan topik terlarang -> jangan lempar template klarifikasi kaku, biarkan LLM menilai & menjawab relevan!
+            intent = "basic_info"
         elif (
             len(prior_user_msgs) == 0
             and not explicit_visual_request
@@ -659,11 +665,13 @@ class RanahOrchestrator:
             )
 
         augmented_prompt = (
-            f"Pertanyaan Pengguna: {user_message}\n\n"
-            f"Konteks Knowledge Center:\n{rag_context or 'Tidak ada referensi dokumen relevan.'}\n\n"
+            f"Pertanyaan / Cerita Pengguna: {user_message}\n\n"
+            f"Konteks Knowledge Center (gunakan jika relevan dengan topik pengguna):\n{rag_context or 'Belum ada dokumen spesifik di Knowledge Center untuk topik ini — gunakan pengetahuan ilmu lingkungan, regulasi, dan praktik terbaik yang relevan.'}\n\n"
             f"Hasil Analisis RANAH:\n{json.dumps(tool_evidence, ensure_ascii=False)[:3500]}"
             f"{persona_note}\n\n"
-            "Susun jawaban yang ringkas, jelas, berbasis bukti di atas, dan sertakan sitasi sumber tanpa menyebut detail teknis engine AI."
+            "Jawab langsung secara empatik, relevan, jelas, dan konkret terhadap inti permasalahan pengguna. "
+            "Jika pertanyaan jelas di luar isu lingkungan & pembangunan (seperti percintaan/pacaran, hiburan, masakan, olahraga, kripto, coding umum), tolak dengan sopan. "
+            "Sertakan sitasi sumber bila menggunakan konteks Knowledge Center, tanpa menyebut detail teknis engine AI."
         )
         llm_messages.append({"role": "user", "content": augmented_prompt})
 
