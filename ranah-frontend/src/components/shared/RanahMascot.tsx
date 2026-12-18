@@ -416,7 +416,7 @@ export function RanahMascot() {
           triggerSpeak('Hai lagi! Tunas siap menemani!', 'happy');
         }}
         aria-label="Tampilkan maskot Tunas"
-        className="fixed bottom-32 md:bottom-5 right-3 md:right-5 z-40 px-3.5 py-2.5 rounded-full bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white border border-[#79947B] shadow-md flex items-center gap-1.5 text-xs font-semibold transition"
+        className="print:hidden fixed bottom-32 md:bottom-5 right-3 md:right-5 z-40 px-3.5 py-2.5 rounded-full bg-[#E7EDE5] hover:bg-[#354F3D] text-[#354F3D] hover:text-white border border-[#79947B] shadow-md flex items-center gap-1.5 text-xs font-semibold transition"
       >
         <Sparkles className="w-4 h-4" />
         Panggil Tunas
@@ -443,7 +443,7 @@ export function RanahMascot() {
   const charH = Math.round(86 * scale);
 
   return (
-    <>
+    <div className="print:hidden">
       {/* Dock Kontrol Tunas — aman di atas composer saat di HP, pojok kanan bawah saat di desktop */}
       {!dockExpanded ? (
         <div className="fixed bottom-32 md:bottom-4 right-3 md:right-4 z-40 flex items-center gap-1 bg-white/95 backdrop-blur border border-[#E9E3D8] rounded-full p-1 shadow-md text-xs">
@@ -819,6 +819,6 @@ export function RanahMascot() {
           </svg>
         </button>
       </div>
-    </>
+    </div>
   );
 }

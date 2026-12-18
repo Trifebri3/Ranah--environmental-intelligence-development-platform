@@ -19,6 +19,7 @@ import {
 import { api } from '../../services/api';
 import { SystemsMapCanvas } from '../../components/graphs/SystemsMapCanvas';
 import { EChartBox } from '../../components/visualization/EChartBox';
+import { openRanahEditorialPrint } from '../../utils/printRanahReport';
 
 interface Props {
   onStartChat: (prompt: string) => void;
@@ -36,7 +37,7 @@ export function ProjectsView({ onStartChat }: Props) {
   const [projects, setProjects] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [docPreview, setDocPreview] = useState<{ label: string; markdown: string } | null>(null);
+  const [docPreview, setDocPreview] = useState<{ docType: 'tor' | 'proposal' | 'laporan'; label: string; markdown: string } | null>(null);
   const [error, setError] = useState('');
 
   const refresh = async (selectId?: string) => {
@@ -83,7 +84,25 @@ export function ProjectsView({ onStartChat }: Props) {
   const openDocument = async (docType: 'tor' | 'proposal' | 'laporan') => {
     if (!selected) return;
     const doc = await api.getProjectDocument(selected.id, docType);
-    setDocPreview({ label: doc.label, markdown: doc.markdown });
+    setDocPreview({ docType, label: doc.label, markdown: doc.markdown });
+  };
+
+  const handleEditorialPrint = (docType: 'tor' | 'proposal' | 'laporan' = 'laporan') => {
+    if (!selected || !session) return;
+    openRanahEditorialPrint({
+      docType,
+      title: selected.title,
+      status: selected.status,
+      location: session.location,
+      domainLabel: session.domain_label,
+      savedAt: session.saved_at,
+      goal: session.goal,
+      known: session.known,
+      sources: session.sources,
+      systemsMap: art.systems_map,
+      scenario: art.scenario,
+      program: art.program,
+    });
   };
 
   const session = selected?.session;
@@ -290,7 +309,15 @@ export function ProjectsView({ onStartChat }: Props) {
 
           {/* Documents */}
           <div className="bg-white border border-[#E9E3D8] rounded-2xl p-4 space-y-3 print:hidden">
-            <div className="text-sm font-bold text-[#223026]">Dokumen</div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm font-bold text-[#223026]">Dokumen &amp; Laporan Editorial (PDF A4)</div>
+              <button
+                onClick={() => handleEditorialPrint('laporan')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold transition"
+              >
+                <Printer className="w-3.5 h-3.5" /> Cetak PDF Editorial (RANAH Report)
+              </button>
+            </div>
             <div className="flex flex-wrap gap-2">
               {DOC_TYPES.map((d) => (
                 <button
@@ -298,7 +325,7 @@ export function ProjectsView({ onStartChat }: Props) {
                   onClick={() => openDocument(d.id)}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8F7F2] hover:bg-[#E7EDE5] border border-[#E9E3D8] text-xs font-semibold text-[#223026]"
                 >
-                  <FileText className="w-3.5 h-3.5 text-[#354F3D]" /> {d.label}
+                  <FileText className="w-3.5 h-3.5 text-[#354F3D]" /> Pratinjau {d.label}
                 </button>
               ))}
             </div>
@@ -321,10 +348,10 @@ export function ProjectsView({ onStartChat }: Props) {
               <span className="font-heading font-bold text-[#223026]">{docPreview.label}</span>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#354F3D] text-white text-xs font-semibold"
+                  onClick={() => handleEditorialPrint(docPreview.docType)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#354F3D] hover:bg-[#2A4031] text-white text-xs font-semibold"
                 >
-                  <Printer className="w-3.5 h-3.5" /> Cetak / Simpan PDF
+                  <Printer className="w-3.5 h-3.5" /> Cetak / Simpan PDF Editorial
                 </button>
                 <button
                   onClick={() => setDocPreview(null)}

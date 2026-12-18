@@ -40,6 +40,7 @@ import { RanahLogo } from '../shared/RanahLogo';
 import { emitMascotEvent, speakIndonesian } from '../../utils/mascotEvents';
 import { pushRanahNotification } from '../../utils/notifications';
 import { startIndonesianListening, stripMarkdownForSpeech, ListeningSession } from '../../utils/voice';
+import { openRanahEditorialPrint } from '../../utils/printRanahReport';
 
 type JourneyTab = 'discovery' | 'problem' | 'future' | 'solution';
 
@@ -1284,10 +1285,21 @@ export function ChatWorkspace({ initialPrompt, onConsumeInitialPrompt, onOpenPro
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <button
-                      onClick={() => window.print()}
+                      onClick={() =>
+                        openRanahEditorialPrint({
+                          docType: 'proposal',
+                          title: stageArtifacts.solutionProgram?.title || 'Rancangan Program RANAH',
+                          location: latestSufficiency?.location || 'Wilayah Sasaran',
+                          goal: stageArtifacts.solutionProgram?.goal || messages.find((m) => m.role === 'user')?.content,
+                          known: latestSufficiency?.known || [],
+                          systemsMap: stageArtifacts.problemMap,
+                          scenario: stageArtifacts.futureScenario,
+                          program: stageArtifacts.solutionProgram,
+                        })
+                      }
                       className="px-4 py-2.5 rounded-xl bg-[#F8F7F2] hover:bg-[#E7EDE5] border border-[#E9E3D8] text-[#223026] text-xs font-semibold"
                     >
-                      Cetak / Simpan PDF
+                      Cetak / Simpan PDF Editorial
                     </button>
                     <button
                       onClick={handleSaveAsProject}

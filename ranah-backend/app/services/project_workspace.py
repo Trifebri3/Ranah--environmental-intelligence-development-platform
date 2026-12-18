@@ -20,6 +20,7 @@ DOMAIN_LABELS = {
     "forest_biodiversity": "Konservasi hutan & keanekaragaman hayati",
     "sustainable_agriculture": "Pertanian berkelanjutan & ketahanan pangan",
     "governance_livelihood": "Tata kelola & mata pencaharian",
+    "environmental_governance": "Tata kelola & keadilan lingkungan",
 }
 
 
@@ -35,6 +36,7 @@ def build_session_from_messages(
     artifacts: dict[str, Any] = {}
     sources: list[str] = []
     domain: str | None = None
+    detected_loc: str | None = None
 
     for m in messages:
         if m["role"] != "assistant":
@@ -43,6 +45,9 @@ def build_session_from_messages(
         vp = meta.get("visual_payload")
         if vp and vp.get("type"):
             artifacts[vp["type"]] = vp.get("data")
+        cs = meta.get("context_sufficiency") or {}
+        if cs.get("location") and cs.get("location") != "Wilayah Sasaran":
+            detected_loc = str(cs["location"])
         cls = meta.get("classification") or {}
         dom = cls.get("domain")
         if dom and dom not in PLACEHOLDER_DOMAINS:
@@ -52,9 +57,11 @@ def build_session_from_messages(
             if fn and fn not in sources:
                 sources.append(fn)
 
+    final_location = detected_loc or location_hint
+
     known: list[str] = [f"Tujuan pengguna: {goal[:160]}"]
-    if location_hint:
-        known.append(f"Lokasi / ruang lingkup: {location_hint}")
+    if final_location:
+        known.append(f"Lokasi / ruang lingkup: {final_location}")
     if domain:
         known.append(f"Isu utama: {DOMAIN_LABELS.get(domain, domain)}")
     if sources:
@@ -72,7 +79,7 @@ def build_session_from_messages(
 
     return {
         "goal": goal,
-        "location": location_hint,
+        "location": final_location,
         "domain": domain,
         "domain_label": DOMAIN_LABELS.get(domain or "", "Lingkungan & pembangunan"),
         "known": known,
