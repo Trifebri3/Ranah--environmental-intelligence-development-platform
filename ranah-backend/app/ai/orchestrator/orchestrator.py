@@ -391,7 +391,9 @@ class RanahOrchestrator:
             }
 
         # 3. Guardrail B: Ambiguous Question
-        if intent == "ambiguous":
+        # HANYA pakai template klarifikasi lokal kalau Cloud LLM tidak aktif & input benar-benar samar (< 5 kata tanpa topik).
+        # Jika Cloud LLM (Gemini/Groq) aktif, biarkan LLM menjawab secara natural & cerdas!
+        if intent == "ambiguous" and (self.demo_mode == "local_only" or not self.llm_provider.has_external_llm()):
             user_steps.append("Mengidentifikasi kebutuhan klarifikasi konteks")
             reply = (
                 "Saya siap membantu! Agar analisis RANAH AI lebih tepat sasaran, boleh saya minta sedikit klarifikasi berikut:\n\n"
@@ -415,6 +417,9 @@ class RanahOrchestrator:
                     "Simulasikan skenario penurunan risiko lingkungan 5 tahun ke depan",
                 ],
             }
+        if intent == "ambiguous":
+            # Cloud LLM aktif -> alihkan ke basic_info agar LLM langsung menjawab cerdas & relevan!
+            intent = "basic_info"
 
         # 3b. Guided HCD Intake (User shared a concrete problem like "masalah banjir di Baleendah")
         if intent == "guided_intake":
