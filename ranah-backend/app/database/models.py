@@ -137,3 +137,31 @@ class ProjectWorkspaceRecord(Base):
     session_json: Mapped[str] = mapped_column(LongText, default="{}")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
+
+
+class UserRecord(Base):
+    """Akun pengguna yang masuk lewat Google Sign-In (atau demo Google lokal)."""
+
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    picture: Mapped[str] = mapped_column(String(512), default="")
+    provider: Mapped[str] = mapped_column(String(50), default="google")
+    role: Mapped[str] = mapped_column(String(50), default="member")  # member | admin
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    last_login_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
+
+
+class GuestSessionRecord(Base):
+    """Pelacak kuota chat gratis & persetujuan Terms untuk pengunjung Mode Publik (Tamu)."""
+
+    __tablename__ = "guest_sessions"
+
+    guest_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    message_count: Mapped[int] = mapped_column(Integer, default=0)
+    terms_accepted: Mapped[int] = mapped_column(Integer, default=0)  # 0 = belum, 1 = setuju
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)

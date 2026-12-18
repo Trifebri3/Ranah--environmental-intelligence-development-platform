@@ -22,6 +22,7 @@ import {
   LayoutGrid,
   X,
   CheckCheck,
+  LogOut,
 } from 'lucide-react';
 import { api } from './services/api';
 import { RanahLogo } from './components/shared/RanahLogo';
@@ -34,6 +35,7 @@ import { KnowledgeCenterView } from './features/knowledge/KnowledgeCenterView';
 import { MyJourneyView } from './features/journey/MyJourneyView';
 import { PreferencesView } from './features/preferences/PreferencesView';
 import { AdminSettingsView } from './features/admin/AdminSettingsView';
+import { PublicChatExperience, AuthUser } from './features/public/PublicChatExperience';
 import {
   RanahNotificationItem,
   getStoredNotifications,
@@ -52,7 +54,12 @@ type Tab =
   | 'preferensi'
   | 'admin';
 
+const AUTH_TOKEN_KEY = 'ranah_auth_token';
+
 export default function App() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
   const [tab, setTab] = useState<Tab>(() => {
     const p = new URLSearchParams(window.location.search).get('tab');
     if (p && ['beranda', 'ngobrol', 'proyekku', 'jelajahi', 'perjalananku', 'perpustakaan', 'preferensi'].includes(p)) {
@@ -132,8 +139,39 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (!token) {
+      setAuthChecked(true);
+      return;
+    }
+    api.getAuthMe(token)
+      .then((res) => {
+        if (res.authenticated && res.user) {
+          setAuthUser(res.user);
+        } else {
+          localStorage.removeItem(AUTH_TOKEN_KEY);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setAuthChecked(true));
+  }, []);
+
+  const handleAuthenticated = (token: string, user: AuthUser) => {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    setAuthUser(user);
+    setTab('beranda');
+    pushRanahNotification('Selamat datang di RANAH!', `Masuk sebagai ${user.name} (${user.email}). Semua fitur terbuka!`);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    setAuthUser(null);
+  };
+
+  useEffect(() => {
+    if (!authUser) return;
     api.getOverview().then(setOverview).catch(() => {});
-  }, [tab]);
+  }, [tab, authUser]);
 
   const handleInstallClick = async () => {
     if (installPrompt) {
@@ -187,6 +225,23 @@ export default function App() {
     { id: 'perjalananku', label: 'Perjalananku', icon: Sprout },
     { id: 'preferensi', label: 'Pengaturan', icon: SlidersHorizontal },
   ];
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F7F2] text-[#354F3D] text-sm font-medium">
+        Memuat RANAH...
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return (
+      <>
+        <PublicChatExperience onAuthenticated={handleAuthenticated} />
+        <RanahMascot />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-[100dvh] flex flex-col md:flex-row bg-[#F8F7F2] text-[#223026]">
@@ -247,8 +302,36 @@ export default function App() {
           })}
         </nav>
 
-        {/* Bottom: Install App + Accessibility + Restricted Intelligence Console */}
+        {/* Bottom: User Google Profile + Install App + Accessibility + Restricted Intelligence Console */}
         <div className="p-3 space-y-1.5 border-t border-[#E9E3D8]">
+          {authUser && (
+            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white border border-[#E9E3D8]">
+              <div className="flex items-center gap-2 min-w-0">
+                {authUser.picture ? (
+                  <img src={authUser.picture} alt={authUser.name} className="w-7 h-7 rounded-full shrink-0" />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-[#354F3D] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+                    {(authUser.name || 'U').slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                {!collapsed && (
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#223026] truncate">{authUser.name}</div>
+                    <div className="text-[10px] text-[#6E7C72] truncate">{authUser.email}</div>
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={handleLogout}
+                title="Keluar ke Mode Publik"
+                aria-label="Keluar ke Mode Publik"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-[#7A877D] hover:bg-[#F8F7F2] hover:text-[#B96D61] shrink-0 transition"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           {!isInstalled && (
             <button
               onClick={handleInstallClick}

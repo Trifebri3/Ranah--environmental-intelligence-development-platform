@@ -13,7 +13,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from datetime import datetime, timezone
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -33,14 +34,17 @@ from app.config import settings
 from app.database.models import (
     Conversation,
     DatasetRecord,
+    GuestSessionRecord,
     KnowledgeDocument,
     Message,
     ProgramRecord,
     Project,
     ProjectWorkspaceRecord,
     SystemMapRecord,
+    UserRecord,
 )
 from app.ai.orchestrator.orchestrator import _extract_location
+from app.services.auth_service import create_session_token, verify_google_id_token, verify_session_token
 from app.services.project_workspace import build_session_from_messages, generate_document
 from app.database.session import SessionLocal, get_database_dialect, get_db, init_db
 from app.services.runtime import runtime
@@ -237,6 +241,203 @@ class ProjectFromConversationRequest(BaseModel):
 class ProjectUpdateRequest(BaseModel):
     title: str | None = Field(default=None, max_length=200)
     status: str | None = Field(default=None, pattern="^(Dalam perencanaan|Berjalan|Monitoring|Selesai)$")
+
+
+class GuestConsentRequest(BaseModel):
+    guest_id: str = Field(..., min_length=6, max_length=64)
+    accepted: bool = True
+
+
+class PublicChatRequest(BaseModel):
+    guest_id: str = Field(..., min_length=6, max_length=64)
+    content: str = Field(..., min_length=1, max_length=2000)
+    history: list[dict[str, str]] = Field(default_factory=list)
+
+
+class GoogleAuthRequest(BaseModel):
+    credential: str | None = None  # Google ID Token asli dari Google Identity Services
+    demo_email: str | None = None
+    demo_name: str | None = None
+    terms_accepted: bool = True
+
+
+# -------------------- Auth, Terms Consent & Public Guest Mode --------------------
+
+@app.get("/api/v1/auth/config")
+def auth_config():
+    return _ok({
+        "google_client_id": settings.google_client_id,
+        "google_oauth_configured": bool(settings.google_client_id.strip()),
+        "guest_chat_limit": settings.guest_chat_limit,
+    })
+
+
+@app.get("/api/v1/auth/guest/status")
+def guest_status(guest_id: str, db: Session = Depends(get_db)):
+    rec = db.query(GuestSessionRecord).filter(GuestSessionRecord.guest_id == guest_id).first()
+    used = rec.message_count if rec else 0
+    accepted = bool(rec.terms_accepted) if rec else False
+    limit = settings.guest_chat_limit
+    return _ok({
+        "guest_id": guest_id,
+        "terms_accepted": accepted,
+        "used": used,
+        "limit": limit,
+        "remaining": max(0, limit - used),
+    })
+
+
+@app.post("/api/v1/auth/guest/consent")
+def accept_guest_consent(body: GuestConsentRequest, db: Session = Depends(get_db)):
+    rec = db.query(GuestSessionRecord).filter(GuestSessionRecord.guest_id == body.guest_id).first()
+    if not rec:
+        rec = GuestSessionRecord(guest_id=body.guest_id, message_count=0, terms_accepted=1 if body.accepted else 0)
+        db.add(rec)
+    else:
+        rec.terms_accepted = 1 if body.accepted else 0
+    db.commit()
+    return _ok({
+        "guest_id": rec.guest_id,
+        "terms_accepted": bool(rec.terms_accepted),
+        "used": rec.message_count,
+        "limit": settings.guest_chat_limit,
+        "remaining": max(0, settings.guest_chat_limit - rec.message_count),
+    })
+
+
+@app.post("/api/v1/auth/google")
+def google_sign_in(body: GoogleAuthRequest, db: Session = Depends(get_db)):
+    if not body.terms_accepted:
+        raise HTTPException(status_code=400, detail="Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi RANAH.")
+
+    if body.credential:
+        try:
+            profile = verify_google_id_token(body.credential)
+        except Exception as exc:
+            raise HTTPException(status_code=401, detail=str(exc))
+    else:
+        email = (body.demo_email or "").strip().lower()
+        if not email or "@" not in email:
+            raise HTTPException(status_code=400, detail="Masukkan alamat email Google yang valid.")
+        name = (body.demo_name or email.split("@")[0]).strip()
+        profile = {
+            "email": email,
+            "name": name,
+            "picture": "",
+            "provider": "google_demo",
+        }
+
+    now = datetime.now(timezone.utc)
+    user = db.query(UserRecord).filter(UserRecord.email == profile["email"]).first()
+    if not user:
+        user = UserRecord(
+            email=profile["email"],
+            name=profile["name"],
+            picture=profile["picture"],
+            provider=profile["provider"],
+            role="member",
+            terms_accepted_at=now,
+            last_login_at=now,
+        )
+        db.add(user)
+    else:
+        user.name = profile["name"] or user.name
+        if profile["picture"]:
+            user.picture = profile["picture"]
+        user.terms_accepted_at = user.terms_accepted_at or now
+        user.last_login_at = now
+    db.commit()
+    db.refresh(user)
+
+    token = create_session_token({
+        "sub": user.id,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role,
+    })
+    return _ok({
+        "token": token,
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "name": user.name,
+            "picture": user.picture,
+            "provider": user.provider,
+            "role": user.role,
+        },
+    })
+
+
+@app.get("/api/v1/auth/me")
+def auth_me(authorization: str | None = Header(default=None), db: Session = Depends(get_db)):
+    token = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+    claims = verify_session_token(token)
+    if not claims:
+        return _ok({"authenticated": False, "user": None})
+    user = db.query(UserRecord).filter(UserRecord.id == claims.get("sub")).first()
+    if not user:
+        return _ok({"authenticated": False, "user": None})
+    return _ok({
+        "authenticated": True,
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "name": user.name,
+            "picture": user.picture,
+            "provider": user.provider,
+            "role": user.role,
+        },
+    })
+
+
+@app.post("/api/v1/public/chat")
+async def public_guest_chat(body: PublicChatRequest, db: Session = Depends(get_db)):
+    """Endpoint chat Mode Publik (ala ChatGPT Guest) — dibatasi kuota & wajib setuju Terms."""
+    assert runtime.orchestrator is not None
+    rec = db.query(GuestSessionRecord).filter(GuestSessionRecord.guest_id == body.guest_id).first()
+    if not rec or not rec.terms_accepted:
+        raise HTTPException(
+            status_code=403,
+            detail="Silakan setujui Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu sebelum memulai percakapan.",
+        )
+
+    limit = settings.guest_chat_limit
+    if rec.message_count >= limit:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Kuota {limit} percakapan gratis pada Mode Publik sudah habis. Masuk dengan Google untuk melanjutkan tanpa batas dan membuka semua fitur analisis.",
+        )
+
+    safe_history = [
+        {"role": m.get("role", "user"), "content": str(m.get("content", ""))[:1200]}
+        for m in body.history[-6:]
+        if m.get("role") in ("user", "assistant")
+    ]
+
+    result = await runtime.orchestrator.handle_message(
+        user_message=body.content,
+        history=safe_history,
+        active_dataset_path=None,
+        persona={"style": "Santai & Hangat", "depth": "Ringkas & Mudah Dipahami"},
+    )
+
+    rec.message_count += 1
+    db.commit()
+
+    remaining = max(0, limit - rec.message_count)
+    return _ok({
+        "reply": result.get("reply", ""),
+        "citations": (result.get("citations") or [])[:3],
+        "follow_up_suggestions": (result.get("follow_up_suggestions") or [])[:3],
+        "has_locked_visual": bool(result.get("visual_payload")),
+        "guest_quota": {
+            "used": rec.message_count,
+            "limit": limit,
+            "remaining": remaining,
+        },
+    })
 
 
 # -------------------- Health & Overview --------------------

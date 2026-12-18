@@ -142,4 +142,48 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   runUasEval: () => request<any>('/admin/run-uas-eval', { method: 'POST' }),
+
+  // Auth, Terms Consent & Public Guest Mode
+  getAuthConfig: () =>
+    request<{ google_client_id: string; google_oauth_configured: boolean; guest_chat_limit: number }>('/auth/config'),
+  getAuthMe: (token: string) =>
+    request<{ authenticated: boolean; user: any }>('/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  googleSignIn: (payload: {
+    credential?: string;
+    demo_email?: string;
+    demo_name?: string;
+    terms_accepted: boolean;
+  }) =>
+    request<{ token: string; user: any }>('/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  getGuestStatus: (guestId: string) =>
+    request<{ guest_id: string; terms_accepted: boolean; used: number; limit: number; remaining: number }>(
+      `/auth/guest/status?guest_id=${encodeURIComponent(guestId)}`
+    ),
+  acceptGuestConsent: (guest_id: string, accepted = true) =>
+    request<{ guest_id: string; terms_accepted: boolean; used: number; limit: number; remaining: number }>(
+      '/auth/guest/consent',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guest_id, accepted }),
+      }
+    ),
+  publicGuestChat: (payload: { guest_id: string; content: string; history: { role: string; content: string }[] }) =>
+    request<{
+      reply: string;
+      citations: any[];
+      follow_up_suggestions: string[];
+      has_locked_visual: boolean;
+      guest_quota: { used: number; limit: number; remaining: number };
+    }>('/public/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
 };

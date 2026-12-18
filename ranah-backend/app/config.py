@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.2"
 
+    # Google Sign-In OAuth Client ID (opsional — kalau kosong otomatis pakai mode demo Google Sign-In)
+    google_client_id: str = ""
+    guest_chat_limit: int = 5
+
     cors_origins: str = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
 
     model_config = SettingsConfigDict(
