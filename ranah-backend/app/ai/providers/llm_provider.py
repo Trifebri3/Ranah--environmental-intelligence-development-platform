@@ -86,7 +86,7 @@ class HybridLLMProvider:
         temperature: float = 0.25,
     ) -> tuple[str | None, str]:
         """Returns (response_text_or_None, provider_used). Cascading otomatis antar provider Cloud jika salah satu gagal."""
-        mode = self.mode
+        mode = (self.active_provider_override or self._get_env("AI_PROVIDER", "auto")).lower()
         if mode == "local_only":
             return None, "local_dl_rag"
 
