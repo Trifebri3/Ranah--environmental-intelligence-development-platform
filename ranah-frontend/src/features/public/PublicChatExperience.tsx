@@ -289,27 +289,14 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
     }
   };
 
-  const handleDemoGoogleLogin = async (emailVal = 'pengguna.ranah@gmail.com', nameVal = 'Pengguna RANAH') => {
-    const email = emailVal.trim();
-    const name = nameVal.trim() || email.split('@')[0];
+  const handleUnconfiguredGoogleClick = () => {
     if (!loginTermsOk) {
       setLoginErr('Centang persetujuan Syarat & Ketentuan terlebih dahulu.');
       return;
     }
-    setLoggingIn(true);
-    setLoginErr(null);
-    try {
-      const res = await api.googleSignIn({
-        demo_email: email,
-        demo_name: name,
-        terms_accepted: true,
-      });
-      onAuthenticated(res.token, res.user);
-    } catch (err: any) {
-      setLoginErr(err?.message || 'Gagal masuk dengan akun Google.');
-    } finally {
-      setLoggingIn(false);
-    }
+    setLoginErr(
+      'Login Google asli memerlukan GOOGLE_CLIENT_ID di ranah-backend/.env. Buat OAuth Client ID (Web Application) di Google Cloud Console lalu tempel ke .env agar popup akun Google asli aktif.'
+    );
   };
 
   const toggleMic = () => {
@@ -721,15 +708,26 @@ export function PublicChatExperience({ onAuthenticated }: Props) {
                 <p className="text-[11px] text-[#6E7C72]">Autentikasi resmi Google OAuth2 aktif.</p>
               </div>
             ) : (
-              <div className="py-1">
+              <div className="space-y-3 py-1">
                 <button
-                  onClick={() => void handleDemoGoogleLogin()}
+                  onClick={handleUnconfiguredGoogleClick}
                   disabled={loggingIn}
                   className="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-full bg-white hover:bg-[#F8F7F2] border border-[#D4CEC2] shadow-sm text-[#223026] text-sm font-semibold transition disabled:opacity-50"
                 >
                   <GoogleIcon />
-                  <span>{loggingIn ? 'Menghubungkan akun Google...' : 'Lanjutkan dengan Google'}</span>
+                  <span>Lanjutkan dengan Google</span>
                 </button>
+                <div className="p-3 rounded-2xl bg-[#F8F7F2] border border-[#E9E3D8] text-[11px] text-[#5A6A5F] space-y-1">
+                  <p className="font-semibold text-[#223026]">Cara aktifkan Popup Akun Google Asli:</p>
+                  <p>
+                    1. Buat <strong>OAuth 2.0 Client ID (Web)</strong> di Google Cloud Console dan tambahkan{' '}
+                    <code className="px-1 py-0.5 rounded bg-white border border-[#E9E3D8]">http://127.0.0.1:8000</code> di <em>Authorized JavaScript origins</em>.
+                  </p>
+                  <p>
+                    2. Isi <code className="px-1 py-0.5 rounded bg-white border border-[#E9E3D8]">GOOGLE_CLIENT_ID=...</code> di{' '}
+                    <code className="px-1 py-0.5 rounded bg-white border border-[#E9E3D8]">ranah-backend/.env</code> lalu refresh halaman.
+                  </p>
+                </div>
               </div>
             )}
 

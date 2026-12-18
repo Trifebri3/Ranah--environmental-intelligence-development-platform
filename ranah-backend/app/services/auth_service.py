@@ -9,12 +9,28 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import time
+from pathlib import Path
 from typing import Any
 
 import httpx
 
 from app.config import settings
+
+
+def get_google_client_id() -> str:
+    """Baca GOOGLE_CLIENT_ID secara dinamis dari env atau file .env supaya langsung aktif tanpa restart."""
+    val = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+    if val:
+        return val
+    env_file = Path(settings.base_dir) / ".env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = line.strip()
+            if s.startswith("GOOGLE_CLIENT_ID="):
+                return s.split("=", 1)[1].strip().strip('"').strip("'")
+    return (settings.google_client_id or "").strip()
 
 
 def create_session_token(payload: dict[str, Any], ttl_seconds: int = 60 * 60 * 24 * 7) -> str:
@@ -53,7 +69,8 @@ def verify_google_id_token(id_token: str) -> dict[str, Any]:
         raise ValueError("Token Google tidak valid atau sudah kedaluwarsa.")
     info = resp.json()
     aud = str(info.get("aud", ""))
-    if settings.google_client_id and aud != settings.google_client_id:
+    client_id = get_google_client_id()
+    if client_id and aud != client_id:
         raise ValueError("Google Client ID tidak cocok dengan konfigurasi server.")
     email = str(info.get("email", "")).strip().lower()
     if not email:

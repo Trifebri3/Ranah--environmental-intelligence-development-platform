@@ -44,7 +44,12 @@ from app.database.models import (
     UserRecord,
 )
 from app.ai.orchestrator.orchestrator import _extract_location
-from app.services.auth_service import create_session_token, verify_google_id_token, verify_session_token
+from app.services.auth_service import (
+    create_session_token,
+    get_google_client_id,
+    verify_google_id_token,
+    verify_session_token,
+)
 from app.services.project_workspace import build_session_from_messages, generate_document
 from app.database.session import SessionLocal, get_database_dialect, get_db, init_db
 from app.services.runtime import runtime
@@ -255,9 +260,7 @@ class PublicChatRequest(BaseModel):
 
 
 class GoogleAuthRequest(BaseModel):
-    credential: str | None = None  # Google ID Token asli dari Google Identity Services
-    demo_email: str | None = None
-    demo_name: str | None = None
+    credential: str = Field(..., min_length=20)  # Wajib Google ID Token asli dari Google Identity Services
     terms_accepted: bool = True
 
 
@@ -265,9 +268,10 @@ class GoogleAuthRequest(BaseModel):
 
 @app.get("/api/v1/auth/config")
 def auth_config():
+    cid = get_google_client_id()
     return _ok({
-        "google_client_id": settings.google_client_id,
-        "google_oauth_configured": bool(settings.google_client_id.strip()),
+        "google_client_id": cid,
+        "google_oauth_configured": bool(cid),
         "guest_chat_limit": settings.guest_chat_limit,
     })
 
@@ -310,22 +314,16 @@ def google_sign_in(body: GoogleAuthRequest, db: Session = Depends(get_db)):
     if not body.terms_accepted:
         raise HTTPException(status_code=400, detail="Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi RANAH.")
 
-    if body.credential:
-        try:
-            profile = verify_google_id_token(body.credential)
-        except Exception as exc:
-            raise HTTPException(status_code=401, detail=str(exc))
-    else:
-        email = (body.demo_email or "").strip().lower()
-        if not email or "@" not in email:
-            raise HTTPException(status_code=400, detail="Masukkan alamat email Google yang valid.")
-        name = (body.demo_name or email.split("@")[0]).strip()
-        profile = {
-            "email": email,
-            "name": name,
-            "picture": "",
-            "provider": "google_demo",
-        }
+    if not get_google_client_id():
+        raise HTTPException(
+            status_code=503,
+            detail="GOOGLE_CLIENT_ID belum dikonfigurasi di file ranah-backend/.env. Tambahkan OAuth Client ID dari Google Cloud Console untuk mengaktifkan login Google asli.",
+        )
+
+    try:
+        profile = verify_google_id_token(body.credential)
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
 
     now = datetime.now(timezone.utc)
     user = db.query(UserRecord).filter(UserRecord.email == profile["email"]).first()
