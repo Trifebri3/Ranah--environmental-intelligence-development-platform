@@ -36,6 +36,11 @@ LAPORAN_HASIL_PENGUJIAN_70_SOAL_RANAH.*
 LKM_SAINS_DATA_RANAH_SIAP_SUBMIT.*
 PANDUAN_DAN_KONTEN_POSTER_ILMIAH_A3_RANAH.*
 POSTER_ILMIAH_A3_RANAH.html
+KONSEP_DAN_NASKAH_VIDEO_PENGUJIAN_RANAH.*
+KONTEN_PITCH_DECK_BISNIS_RANAH.*
+LAPORAN_IEEE_RANAH_*
+ranah_icon.png
+mascot_tunas.png
 ranah-backend/scripts/export_benchmark_presentation.py
 ranah-backend/scripts/generate_poster_docs.py
 ranah-backend/scripts/generate_poster_a3.py
